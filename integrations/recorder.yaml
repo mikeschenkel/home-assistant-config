@@ -1,17 +1,10 @@
 ---
 recorder:
   db_url: !secret maria_db_url
-  purge_keep_days: 14
   exclude:
     entities:
-      - sensor.time
-      - sensor.heating_boost_end_time
       - sun.sun
-    domains:
-      - automation
-      - camera
-      - media_player
-      - updater
-      # - group
-      # - scene
-      # - script
+      - automation.living_room_ac
+      - automation.office_ac
+      - automation.ac_room_temp_sync_living_room
+      - automation.ac_room_temp_sync_office
