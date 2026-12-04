@@ -55,7 +55,7 @@
 - name: "Living Room MHI AC Current"
   state_topic: "Living-Room-MHI-AC-Ctrl/OpData/CT"
   device_class: current
-  unit_of_measurement: "А"
+  unit_of_measurement: "A"
   icon: mdi:current-ac
 
 - name: "Living Room MHI AC Indoor fan speed"
@@ -69,13 +69,13 @@
 - name: "Living Room MHI AC Running hours indoor unit"
   state_topic: "Living-Room-MHI-AC-Ctrl/OpData/TOTAL-IU-RUN"
   device_class: duration
-  unit_of_measurement: "hours"
+  unit_of_measurement: "h"
   icon: mdi:clock-time-four
 
 - name: "Living Room MHI AC Running hours compressor"
   state_topic: "Living-Room-MHI-AC-Ctrl/OpData/TOTAL-COMP-RUN"
   device_class: duration
-  unit_of_measurement: "hours"
+  unit_of_measurement: "h"
   icon: mdi:clock-time-four
 
 - name: "Living Room MHI AC Protection number compressor"
