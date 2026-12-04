@@ -1,14 +1,40 @@
 ---
 - id: ea9ed85b-6154-4749-b386-6943c30c4346
-  alias: "Heating blankets: automatically turn off heating blanket"
-  trigger:
-    - platform: state
-      entity_id:
-        - switch.2_smart_switch_channel_1
-        - switch.2_smart_switch_channel_2
-      to: "on"
-      for: "02:30:00"
-  action:
-    service: switch.turn_off
-    data_template:
-      entity_id: "{{ trigger.entity_id }}"
+  alias: "Heating Blankets"
+  description: >-
+    Turns Mike's heating blanket off when the dashboard timer ends and cancels
+    the timer when the blanket is switched off another way. The 2.5 h safety
+    auto-off for both blankets runs on the Shelly itself; the bedside buttons
+    are handled in the Bedroom Bedside Switch automations.
+  mode: queued
+
+  triggers:
+    - trigger: event
+      event_type: timer.finished
+      event_data:
+        entity_id: timer.heating_blanket_mike
+      id: timer_finished
+    - trigger: state
+      entity_id: switch.2_smart_switch_channel_1
+      to: "off"
+      id: mike_off
+
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: timer_finished
+          sequence:
+            - action: switch.turn_off
+              target:
+                entity_id: switch.2_smart_switch_channel_1
+        - conditions:
+            - condition: trigger
+              id: mike_off
+            - condition: state
+              entity_id: timer.heating_blanket_mike
+              state: active
+          sequence:
+            - action: timer.cancel
+              target:
+                entity_id: timer.heating_blanket_mike
