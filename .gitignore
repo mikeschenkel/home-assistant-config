@@ -34,7 +34,7 @@ ip_bans.yaml
 secrets.yaml
 watchman_report.txt
 
-# Zigbee2MQTT data (network key, MQTT password, device database)
+# Zigbee2MQTT data
 zigbee2mqtt
 
 # Temporary local backups
