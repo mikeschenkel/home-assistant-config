@@ -6,16 +6,15 @@
 *.db-wal
 *.csv
 *.conf
-
-# Runtime lock/cache
-.ha_run.lock
-.ha_run_lock
-.cache
-__pycache__
 *.pyc
+._*
+.ha_run.lock
+.HA_VERSION
+__pycache__
 
 # Directory (contents) ignores
 .vscode
+.cache
 .cloud
 .storage
 deps
@@ -26,14 +25,13 @@ image
 blueprints/*/homeassistant
 
 # Vendored ignores
-custom_components/*/*
-# Add these anyway
-!custom_components/*/manifest.json
+custom_components
+themes
+www/community
 
 # Specific file ignores
 ip_bans.yaml
 secrets.yaml
-mqtt_dump.txt
 watchman_report.txt
 
 # Camera snapshots
