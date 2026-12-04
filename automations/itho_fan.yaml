@@ -1,20 +1,61 @@
 ---
-- id: 0bff1e2e-6f13-406d-879b-0d12d41d1d36
-  alias: "Itho Fan: set mode by input_select"
-  trigger:
-    - platform: state
-      entity_id: input_select.itho_fan_mode
-  action:
-    - service: script.itho_fan_mode_{{ states("input_select.itho_fan_mode") }}
+- alias: "Itho Fan"
+  description: >-
+    Sets the Itho fan speed: high while someone is showering, low when nobody
+    was home for an hour, otherwise the base mode from the buttons. Also runs
+    when the Itho add-on comes back online after a reboot.
+  id: 34a0ead5-a5a4-4e01-b2ca-37144cabf6f3
+  mode: queued
 
-- id: 512ecc21-fba8-4180-a0bf-64cc90579bdc
-  alias: "Itho Fan: update input_select when switching modes"
-  trigger:
-    - platform: state
-      entity_id: sensor.itho_fan_mode
-  action:
-    - service: input_select.select_option
-      target:
-        entity_id: input_select.itho_fan_mode
-      data:
-        option: "{{ states('sensor.itho_fan_mode') }}"
+  triggers:
+    - trigger: homeassistant
+      event: start
+    - trigger: event
+      event_type: automation_reloaded
+    # The add-on starts at a low speed after a reboot; reapply the mode when it comes back online.
+    - trigger: state
+      entity_id: fan.itho_fan
+      from: unavailable
+    - trigger: state
+      entity_id:
+        - input_select.itho_fan_mode
+        - input_boolean.someone_showering
+        - binary_sensor.someone_in_the_house_in_last_hour
+      from: ~
+
+  actions:
+    - choose:
+        - alias: "High while someone is showering"
+          conditions:
+            - condition: state
+              entity_id: input_boolean.someone_showering
+              state: "on"
+          sequence:
+            - action: fan.set_preset_mode
+              target:
+                entity_id: fan.itho_fan
+              data:
+                preset_mode: High
+
+        - alias: "Low when nobody was home for an hour"
+          conditions:
+            - condition: state
+              entity_id: binary_sensor.someone_in_the_house_in_last_hour
+              state: "off"
+          sequence:
+            - action: fan.set_preset_mode
+              target:
+                entity_id: fan.itho_fan
+              data:
+                preset_mode: Low
+
+      default:
+        - alias: "Base mode from the buttons (medium as fallback)"
+          action: fan.set_preset_mode
+          target:
+            entity_id: fan.itho_fan
+          data:
+            preset_mode: >-
+              {{ states('input_select.itho_fan_mode') | capitalize
+                 if states('input_select.itho_fan_mode') in ['low', 'medium', 'high']
+                 else 'Medium' }}

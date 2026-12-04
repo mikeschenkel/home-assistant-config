@@ -5,5 +5,4 @@ itho_fan_mode:
     - low
     - medium
     - high
-  initial: medium
   icon: mdi:form-dropdown

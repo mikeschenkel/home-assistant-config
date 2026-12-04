@@ -1,24 +1,24 @@
 ---
-itho_fan_mode_low:
-  icon: mdi:fan-speed-1
+itho_fan_set_base_mode:
+  alias: Itho Fan set base mode
+  description: >-
+    Stores the base mode and re-runs the Itho Fan automation, so pressing the
+    current mode again still applies it (e.g. to end a timer).
+  icon: mdi:fan
+  mode: queued
+  fields:
+    mode:
+      name: Mode
+      required: true
+      selector:
+        select:
+          options: [low, medium, high]
   sequence:
-    - service: mqtt.publish
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.itho_fan_mode
       data:
-        topic: "itho/cmd"
-        payload: "low"
-
-itho_fan_mode_medium:
-  icon: mdi:fan-speed-2
-  sequence:
-    - service: mqtt.publish
-      data:
-        topic: "itho/cmd"
-        payload: "medium"
-
-itho_fan_mode_high:
-  icon: mdi:fan-speed-3
-  sequence:
-    - service: mqtt.publish
-      data:
-        topic: "itho/cmd"
-        payload: "high"
+        option: "{{ mode }}"
+    - action: automation.trigger
+      target:
+        entity_id: automation.itho_fan

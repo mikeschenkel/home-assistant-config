@@ -17,6 +17,7 @@ cards:
         tap_action:
           action: navigate
           navigation_path: stookwijzer
+          
       - type: custom:mushroom-template-card
         entity: sensor.stookwijzer
         primary: "Stookwijzer"
@@ -33,20 +34,13 @@ cards:
         tap_action:
           action: navigate
           navigation_path: stookwijzer
+
   - type: entities
     show_header_toggle: false
     entities:
       - entity: input_boolean.vacation_mode
       - entity: input_boolean.sleep_mode
       - entity: input_boolean.guest_mode
-
-  - title: Mechanische Ventilatie
-    type: entities
-    entities:
-      - input_select.itho_fan_mode
-      - sensor.itho_fan_state
-      - sensor.itho_fan_temperature
-      - sensor.itho_fan_humidity
 
   - type: entities
     entities:

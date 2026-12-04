@@ -2,4 +2,8 @@
 arriving:
   alias: Arriving home
   sequence:
-    - service: script.itho_fan_mode_medium
+    - action: fan.set_preset_mode
+      target:
+        entity_id: fan.itho_fan
+      data:
+        preset_mode: Medium
