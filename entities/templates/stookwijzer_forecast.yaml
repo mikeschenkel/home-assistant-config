@@ -1,0 +1,25 @@
+---
+# Trigger-based because stookwijzer.get_forecast is an action; a UI template helper cannot call it.
+# forecast[0] is the current 6-hour block, [1] the next one.
+- triggers:
+    - trigger: time_pattern
+      minutes: 5
+    - trigger: homeassistant
+      event: start
+    - trigger: event
+      event_type: event_template_reloaded
+  actions:
+    - action: stookwijzer.get_forecast
+      data:
+        config_entry_id: 01JETSK6KP4GXYSFE3EG8WNWZ8
+      response_variable: advice_forecast
+  sensor:
+    - name: Stookwijzer verwachting
+      unique_id: stookwijzer_forecast
+      default_entity_id: sensor.stookwijzer_forecast
+      icon: mdi:fire-circle
+      state: >-
+        {{ advice_forecast.forecast[1].advice
+           if advice_forecast.forecast | count > 1 else 'unknown' }}
+      attributes:
+        forecast: "{{ advice_forecast.forecast }}"
