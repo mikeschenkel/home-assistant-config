@@ -34,6 +34,12 @@ ip_bans.yaml
 secrets.yaml
 watchman_report.txt
 
+# Zigbee2MQTT data (network key, MQTT password, device database)
+zigbee2mqtt
+
+# Temporary local backups
+backup-*/
+
 # Camera snapshots
 www/camera_snapshots
 
