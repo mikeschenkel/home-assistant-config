@@ -1,5 +1,0 @@
----
-vacation_mode:
-  name: On Vacation
-  icon: mdi:airplane
-  initial: off

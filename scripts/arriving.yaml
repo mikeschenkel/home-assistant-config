@@ -1,9 +1,0 @@
----
-arriving:
-  alias: Arriving home
-  sequence:
-    - action: fan.set_preset_mode
-      target:
-        entity_id: fan.itho_fan
-      data:
-        preset_mode: Medium
