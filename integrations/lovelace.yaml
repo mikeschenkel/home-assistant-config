@@ -1,8 +1,0 @@
-lovelace:
-  dashboards:
-    lovelace-desktop-backup:
-      mode: yaml
-      title: Desktop Backup
-      filename: /config/lovelace/dashboards/desktop-backup.yaml
-      icon: mdi:view-dashboard
-      show_in_sidebar: true
