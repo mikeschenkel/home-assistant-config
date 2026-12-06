@@ -1,0 +1,25 @@
+---
+- id: 736c411b-3a80-4777-a709-3a35248c2932
+  alias: Bin Reminder
+  description: >-
+    Evening reminder on all phones when Omrin collects a bin tomorrow
+    (sensor.omrin_morgen, refreshed just after midnight).
+  mode: single
+  triggers:
+    - trigger: time
+      at: "19:00:00"
+  conditions:
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: sensor.omrin_morgen
+          state: ["Geen", "unknown", "unavailable"]
+  actions:
+    - action: notify.all_phones
+      data:
+        title: Afval
+        message: >-
+          Morgen wordt de {{ states('sensor.omrin_morgen')
+          | replace('Restafval', 'Sortibak') | replace('GFT', 'Biobak')
+          | replace('Papier', 'Papierbak') | replace(', ', ' en de ') }}
+          opgehaald. Zet hem voor 07:00 aan de weg.
