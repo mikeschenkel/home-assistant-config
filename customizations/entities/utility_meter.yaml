@@ -1,8 +1,4 @@
 ---
-sensor.power_consumption:
-  friendly_name: Huidig energieverbruik
-  device_class: energy
-
 sensor.daily_energy_offpeak:
   friendly_name: Energieverbruik (T1)
   device_class: energy
