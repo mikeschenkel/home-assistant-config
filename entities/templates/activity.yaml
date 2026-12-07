@@ -21,7 +21,7 @@
       device_class: motion
       state: >
         {{ is_state("binary_sensor.motion_detected_in_last_hour", "on")
-            or is_state("group.persons", "home") }}
+            or states("zone.home") | int(0) > 0 }}
 
     - unique_id: be2c7bc0-cba6-4d21-92ad-34bfae848b66
       default_entity_id: binary_sensor.activity_in_hallway
