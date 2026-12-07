@@ -1,16 +1,8 @@
 ---
-sensor.hourly_gas_consumption:
-  friendly_name: Huidig gasverbruik
-  device_class: gas
-  icon: mdi:fire
 sensor.power_consumption:
   friendly_name: Huidig energieverbruik
   device_class: energy
 
-sensor.daily_energy:
-  friendly_name: Energieverbruik vandaag
-  device_class: energy
-  icon: mdi:flash
 sensor.daily_energy_offpeak:
   friendly_name: Energieverbruik (T1)
   device_class: energy
