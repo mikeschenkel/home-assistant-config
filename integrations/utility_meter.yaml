@@ -29,22 +29,6 @@ utility_meter:
     source: sensor.gas_consumption
     cycle: yearly
 
-  daily_water:
-    source: sensor.water_consumption
-    cycle: daily
-  hourly_water:
-    source: sensor.water_consumption
-    cycle: hourly
-  weekly_water:
-    source: sensor.water_consumption
-    cycle: weekly
-  monthly_water:
-    source: sensor.water_consumption
-    cycle: monthly
-  yearly_water:
-    source: sensor.water_consumption
-    cycle: yearly
-
   washing_machine_daily_energy:
     source: sensor.washing_machine_energy
     cycle: daily

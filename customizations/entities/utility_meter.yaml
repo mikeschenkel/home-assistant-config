@@ -6,10 +6,6 @@ sensor.hourly_gas_consumption:
 sensor.power_consumption:
   friendly_name: Huidig energieverbruik
   device_class: energy
-sensor.water_consumption:
-  friendly_name: Huidig waterverbruik
-  device_class: power
-  icon: mdi:water
 
 sensor.daily_energy:
   friendly_name: Energieverbruik vandaag
@@ -31,10 +27,6 @@ sensor.monthly_gas:
   friendly_name: Maandelijks gasverbruik
 sensor.yearly_gas:
   friendly_name: Jaarlijks gasverbruik
-
-sensor.daily_water:
-  friendly_name: Waterverbruik vandaag
-  icon: mdi:water
 
 sensor.washing_machine_daily_energy:
   device_class: energy
