@@ -98,26 +98,6 @@
       transition: 10
 
 # ------------------------------------------------------------------------------
-# Kitchen
-# ------------------------------------------------------------------------------
-
-- id: eaf609b3-ce06-4ab3-86c8-2ade21b63cdf
-  alias: "Lights: automatically turn on kitchen"
-  trigger:
-    - platform: numeric_state
-      entity_id: sun.sun
-      value_template: "{{ state.attributes.elevation }}"
-      below: 5
-  condition:
-    - condition: state
-      entity_id: light.kitchen_lights
-      state: "off"
-  action:
-    service: light.turn_on
-    entity_id:
-      - light.kitchen_lights
-
-# ------------------------------------------------------------------------------
 # Extra checks
 # ------------------------------------------------------------------------------
 

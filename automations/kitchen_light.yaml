@@ -1,0 +1,19 @@
+---
+- id: kitchen_light_at_dusk
+  alias: Kitchen light at dusk
+  description: >-
+    Turns on the kitchen light when the sun drops below 5° elevation
+    (about half an hour before sunset), unless it is already on.
+  triggers:
+    - trigger: numeric_state
+      entity_id: sun.sun
+      attribute: elevation
+      below: 5
+  conditions:
+    - condition: state
+      entity_id: light.kitchen_lights
+      state: "off"
+  actions:
+    - action: light.turn_on
+      target:
+        entity_id: light.kitchen_lights
