@@ -1,5 +1,6 @@
 ---
 - name: Living Room AC
+  unique_id: 131e8d4a-5102-4ba1-b462-3c55caad1049
   initial: 22
   min_temp: 18
   max_temp: 30
