@@ -1,0 +1,67 @@
+---
+- id: away_lights
+  alias: Away lights
+  description: >-
+    Presence simulation while no one is home. Lights labelled "Away lights" turn on
+    0-20 min after sunset, or right away when everyone leaves after dark (before 23:30),
+    and turn off at a random moment between 23:30 and 00:30.
+  mode: parallel
+  triggers:
+    - trigger: sun
+      event: sunset
+      id: sunset
+    - trigger: numeric_state
+      entity_id: zone.home
+      below: 1
+      for:
+        minutes: 5
+      id: everyone_left
+    - trigger: time
+      at: "23:30:00"
+      id: night
+  conditions:
+    - condition: numeric_state
+      entity_id: zone.home
+      below: 1
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: sunset
+          sequence:
+            - delay:
+                minutes: "{{ range(0, 21) | random }}"
+            # Someone may have come home during the delay
+            - condition: numeric_state
+              entity_id: zone.home
+              below: 1
+            - action: light.turn_on
+              target:
+                label_id: away_lights
+        - conditions:
+            - condition: trigger
+              id: everyone_left
+            - condition: state
+              entity_id: sun.sun
+              state: below_horizon
+            # Afternoon to 23:30 only, so leaving after midnight leaves the lights off
+            - condition: time
+              after: "12:00:00"
+              before: "23:30:00"
+          sequence:
+            - action: light.turn_on
+              target:
+                label_id: away_lights
+        - conditions:
+            - condition: trigger
+              id: night
+          sequence:
+            - delay:
+                minutes: "{{ range(0, 61) | random }}"
+            # Someone may have come home during the delay
+            - condition: numeric_state
+              entity_id: zone.home
+              below: 1
+            - action: light.turn_off
+              target:
+                label_id: away_lights

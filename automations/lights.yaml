@@ -118,45 +118,6 @@
       - light.kitchen_lights
 
 # ------------------------------------------------------------------------------
-# General
-# ------------------------------------------------------------------------------
-
-- id: b3397c5c-db5c-4e83-8aab-17e07b9f0ce3
-  alias: "Lights: automatically turn on lights when no one is home"
-  trigger:
-    - platform: numeric_state
-      entity_id: sun.sun
-      value_template: "{{ state.attributes.elevation }}"
-      below: 0
-  condition:
-    - condition: state
-      entity_id: binary_sensor.no_one_home
-      state: "on"
-  action:
-    service: light.turn_on
-    entity_id:
-      - light.kitchen_lights
-      - light.living_room_lights
-      - light.upstairs_hallway_ceiling
-
-- id: 179a876f-ac4d-4e79-8d11-c3a58e866342
-  alias: "Lights: automatically turn off lights when no one is home"
-  trigger:
-    - platform: time
-      at: "23:30:00"
-  condition:
-    - condition: state
-      entity_id: binary_sensor.no_one_home
-      state: "on"
-  action:
-    - delay: "{{ (range(0, 60+1) | random) * 60 }}"
-    - service: light.turn_off
-      entity_id:
-        - light.kitchen_lights
-        - light.living_room_lights
-        - light.upstairs_hallway_ceiling
-
-# ------------------------------------------------------------------------------
 # Extra checks
 # ------------------------------------------------------------------------------
 
