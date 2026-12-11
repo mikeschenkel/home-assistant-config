@@ -1,6 +1,6 @@
 ---
 - id: 736c411b-3a80-4777-a709-3a35248c2932
-  alias: Bin Reminder
+  alias: Bin reminder
   description: >-
     Evening reminder on all phones when Omrin collects a bin tomorrow
     (sensor.omrin_morgen, refreshed just after midnight).
@@ -19,7 +19,9 @@
       data:
         title: Afval
         message: >-
-          Morgen wordt de {{ states('sensor.omrin_morgen')
+          {%- set bins = states('sensor.omrin_morgen') -%}
+          {%- set more = ', ' in bins -%}
+          Morgen {{ 'worden' if more else 'wordt' }} de {{ bins
           | replace('Restafval', 'Sortibak') | replace('GFT', 'Biobak')
           | replace('Papier', 'Papierbak') | replace(', ', ' en de ') }}
-          opgehaald. Zet hem voor 07:00 aan de weg.
+          opgehaald. Zet {{ 'ze' if more else 'hem' }} voor 07:00 aan de weg.
