@@ -2,6 +2,9 @@
 - sensor:
     - unique_id: 633894dd-4ddc-4333-b096-412157e0e08d
       default_entity_id: sensor.hallway_lights_brightness
+      name: Helderheid gang
+      unit_of_measurement: "%"
+      icon: mdi:brightness-6
       state: >
         {% if   state_attr("sun.sun", "elevation") < -45 %}25
         {% elif state_attr("sun.sun", "elevation") <  -5 %}50

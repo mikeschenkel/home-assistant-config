@@ -1,0 +1,133 @@
+---
+- id: hallway_light_on_motion
+  alias: Hallway light on motion
+  description: >-
+    Turns the hallway light on at motion or when the front door opens while it is
+    dark, and off again once the hallway is quiet (no motion, door closed, about a
+    minute). "Gang blijft aan" pauses the automatic off; it resets when the light
+    is turned off or after 4 hours.
+  mode: queued
+  triggers:
+    - trigger: occupancy.detected
+      target:
+        entity_id: binary_sensor.hallway_motion_occupancy
+      id: activity
+    - trigger: door.opened
+      target:
+        entity_id: binary_sensor.front_door_sensor_contact
+      id: activity
+    - trigger: state
+      entity_id: binary_sensor.activity_in_hallway
+      to: "off"
+      id: quiet
+    - trigger: state
+      entity_id: input_boolean.hallway_light_hold
+      to: "on"
+      for:
+        hours: 4
+      id: hold_expired
+    - trigger: state
+      entity_id: input_boolean.hallway_light_hold
+      to: "off"
+      id: hold_released
+    - trigger: state
+      entity_id: light.hallway_ceiling
+      to: "off"
+      id: light_off
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: activity
+            - condition: state
+              entity_id: light.hallway_ceiling
+              state: "off"
+            - condition: numeric_state
+              entity_id: sun.sun
+              attribute: elevation
+              below: 5
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: light.hallway_ceiling
+              data:
+                brightness_pct: "{{ states('sensor.hallway_lights_brightness') | int(100) }}"
+        - conditions:
+            - condition: trigger
+              id:
+                - quiet
+                - hold_released
+            - condition: state
+              entity_id: binary_sensor.activity_in_hallway
+              state: "off"
+            - condition: state
+              entity_id: input_boolean.hallway_light_hold
+              state: "off"
+            - condition: state
+              entity_id: light.hallway_ceiling
+              state: "on"
+          sequence:
+            - action: light.turn_off
+              target:
+                entity_id: light.hallway_ceiling
+        - conditions:
+            - condition: trigger
+              id:
+                - hold_expired
+                - light_off
+            - condition: state
+              entity_id: input_boolean.hallway_light_hold
+              state: "on"
+          sequence:
+            - action: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.hallway_light_hold
+
+- id: hallway_lights_brightness
+  alias: Hallway lights brightness
+  description: >-
+    Keeps the hallway and landing lights at the brightness that fits the time of
+    day (sensor.hallway_lights_brightness): sets it when a light is turned on and
+    fades lights that are on when the level changes.
+  mode: queued
+  triggers:
+    - trigger: state
+      entity_id:
+        - light.hallway_ceiling
+        - light.upstairs_hallway_ceiling
+      to: "on"
+      id: light_on
+    - trigger: state
+      entity_id: sensor.hallway_lights_brightness
+      to: ~
+      id: level_changed
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: light_on
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: "{{ trigger.entity_id }}"
+              data:
+                brightness_pct: "{{ states('sensor.hallway_lights_brightness') | int(100) }}"
+        - conditions:
+            - condition: trigger
+              id: level_changed
+          sequence:
+            - repeat:
+                for_each:
+                  - light.hallway_ceiling
+                  - light.upstairs_hallway_ceiling
+                sequence:
+                  - if:
+                      - condition: template
+                        value_template: "{{ is_state(repeat.item, 'on') }}"
+                    then:
+                      - action: light.turn_on
+                        target:
+                          entity_id: "{{ repeat.item }}"
+                        data:
+                          brightness_pct: "{{ states('sensor.hallway_lights_brightness') | int(100) }}"
+                          transition: 10
