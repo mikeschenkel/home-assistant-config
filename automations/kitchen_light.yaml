@@ -11,9 +11,9 @@
       below: 5
   conditions:
     - condition: state
-      entity_id: light.kitchen_lights
+      entity_id: light.kitchen_counter
       state: "off"
   actions:
     - action: light.turn_on
       target:
-        entity_id: light.kitchen_lights
+        entity_id: light.kitchen_counter
