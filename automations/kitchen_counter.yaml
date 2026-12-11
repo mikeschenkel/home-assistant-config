@@ -1,8 +1,8 @@
 ---
-- id: kitchen_light_at_dusk
-  alias: Kitchen light at dusk
+- id: kitchen_counter_at_dusk
+  alias: Kitchen counter at dusk
   description: >-
-    Turns on the kitchen light when the sun drops below 5° elevation
+    Turns on the kitchen counter lights when the sun drops below 5° elevation
     (about half an hour before sunset), unless it is already on.
   triggers:
     - trigger: numeric_state
