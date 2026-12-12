@@ -1,2 +1,1201 @@
----
-[]
+- id: '1670975623655'
+  alias: 'Heating: Bathroom Radiator'
+  description: ''
+  trigger:
+  - platform: time
+    at: 06:30:00
+  condition:
+  - condition: numeric_state
+    entity_id: sensor.bathroom_temperature
+    below: 18
+  - condition: time
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+  action:
+  - service: tado.set_climate_timer
+    data:
+      temperature: 19
+      time_period: 01:00:00
+    target:
+      entity_id: climate.bathroom
+  mode: single
+- id: '1701437784752'
+  alias: Dining Table Wall Switch
+  description: Toggles the dining table lights with a single press of the wall switch
+    (Shelly Dimmer 2 input 1, used in detached mode).
+  triggers:
+  - trigger: event.received
+    target:
+      entity_id: event.shellydimmer2_e0980695a669_channel_1
+    options:
+      event_type:
+      - single
+  conditions: []
+  actions:
+  - action: light.toggle
+    target:
+      entity_id: light.dining_table_lights
+  mode: single
+- id: '1701640006330'
+  alias: E-bike charging
+  description: 'Charges the e-bike battery to ~85–90% on the office plug. Arm with
+    input_boolean.e_bike_charging: the plug turns on with a 6 h device-side safety
+    countdown. Stops 10 min after the charger drops below 115 W (end of constant-current
+    phase). Turns off if charging never starts within 5 min. Turning the helper off
+    cancels; turning the plug off disarms.'
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.e_bike_charging
+    from: 'off'
+    to: 'on'
+    id: charging_armed
+  - trigger: state
+    entity_id: input_boolean.e_bike_charging
+    from: 'on'
+    to: 'off'
+    id: charging_cancelled
+  - trigger: numeric_state
+    entity_id: sensor.office_plug_power
+    below: 115
+    for: 00:10:00
+    id: charging_done
+  - trigger: state
+    entity_id: input_boolean.e_bike_charging
+    to: 'on'
+    for: 00:05:00
+    id: start_check
+  - trigger: state
+    entity_id: switch.office_plug
+    from: 'on'
+    to: 'off'
+    id: plug_turned_off
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: charging_armed
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.office_plug
+      - action: number.set_value
+        target:
+          entity_id: number.office_plug_countdown
+        data:
+          value: 21600
+    - conditions:
+      - condition: trigger
+        id: charging_done
+      - condition: state
+        entity_id: input_boolean.e_bike_charging
+        state: 'on'
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.e_bike_charging
+      - action: notify.mike_phone
+        data:
+          title: E-bike
+          message: Accu is opgeladen (ca. 85–90%).
+    - conditions:
+      - condition: trigger
+        id: start_check
+      - condition: numeric_state
+        entity_id: sensor.office_plug_power
+        below: 115
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.e_bike_charging
+      - action: notify.mike_phone
+        data:
+          title: E-bike
+          message: Accu laadt niet. Al vol of niet aangesloten?
+    - conditions:
+      - condition: trigger
+        id: charging_cancelled
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.office_plug
+    - conditions:
+      - condition: trigger
+        id: plug_turned_off
+      - condition: state
+        entity_id: input_boolean.e_bike_charging
+        state: 'on'
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.e_bike_charging
+  mode: queued
+- id: '1702475975964'
+  alias: Living Room Mini Switch
+  description: ''
+  trigger:
+  - platform: device
+    domain: mqtt
+    device_id: 03f4c78588b86f59b4ae2b842a496111
+    type: action
+    subtype: single
+    discovery_id: 0x00158d0004019241 action_single
+    id: single
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - single
+      sequence:
+      - data: {}
+        target:
+          entity_id: light.living_room_lights
+        action: light.toggle
+  mode: single
+- id: '1702482454179'
+  alias: Bedroom Bedside Switch 1
+  description: Bedroom Bedside Left
+  trigger:
+  - platform: device
+    domain: mqtt
+    device_id: da04aff48e92c5feaca00728ca80299b
+    type: action
+    subtype: single
+    discovery_id: 0x9035eafffe0950c5 action_single
+    id: single
+  - platform: device
+    domain: mqtt
+    device_id: da04aff48e92c5feaca00728ca80299b
+    type: action
+    subtype: double
+    discovery_id: 0x9035eafffe0950c5 action_double
+    id: double
+  - platform: device
+    domain: mqtt
+    device_id: da04aff48e92c5feaca00728ca80299b
+    type: action
+    subtype: long
+    discovery_id: 0x9035eafffe0950c5 action_long
+    id: long
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - single
+      sequence:
+      - target:
+          entity_id: light.bedroom_bedside_light_1
+        data: {}
+        action: light.toggle
+    - conditions:
+      - condition: trigger
+        id:
+        - double
+      sequence:
+      - data: {}
+        target:
+          entity_id: switch.2_smart_switch_channel_1
+        action: switch.toggle
+    - conditions:
+      - condition: trigger
+        id:
+        - long
+      sequence:
+      - target:
+          entity_id: light.bedroom_bedside_light_1
+        data: {}
+        action: light.turn_off
+      - target:
+          entity_id: switch.2_smart_switch_channel_1
+        data: {}
+        action: switch.turn_off
+  mode: single
+- id: '1702482575149'
+  alias: Bedroom Bedside Switch 2
+  description: Bedroom Bedside Right
+  triggers:
+  - domain: mqtt
+    device_id: 2d57a586ab1645c28a423685ca30832e
+    type: action
+    subtype: single
+    discovery_id: 0x1c34f1fffed670f3 action_single
+    id: single
+    trigger: device
+  - domain: mqtt
+    device_id: 2d57a586ab1645c28a423685ca30832e
+    type: action
+    subtype: double
+    discovery_id: 0x1c34f1fffed670f3 action_double
+    id: double
+    trigger: device
+  - domain: mqtt
+    device_id: 2d57a586ab1645c28a423685ca30832e
+    type: action
+    subtype: long
+    discovery_id: 0x1c34f1fffed670f3 action_long
+    id: long
+    trigger: device
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - single
+      sequence:
+      - target:
+          entity_id:
+          - light.bedroom_bedside_light_2
+        data:
+          brightness_pct: 5
+        action: light.toggle
+    - conditions:
+      - condition: trigger
+        id:
+        - double
+      sequence:
+      - data: {}
+        target:
+          entity_id: switch.2_smart_switch_channel_2
+        action: switch.toggle
+    - conditions:
+      - condition: trigger
+        id:
+        - long
+      sequence:
+      - data: {}
+        target:
+          entity_id: light.bedroom_bedside_light_2
+        action: light.turn_off
+      - data: {}
+        target:
+          entity_id: switch.2_smart_switch_channel_2
+        action: switch.turn_off
+  mode: single
+- id: '1702570738142'
+  alias: Bathroom Mini Switch
+  description: ''
+  trigger:
+  - platform: device
+    domain: mqtt
+    device_id: e538191dfa8e4ec26669c3e1a8b310f3
+    type: action
+    subtype: single
+    discovery_id: 0x00158d000450a3a7 action_single
+    id: single
+  - platform: device
+    domain: mqtt
+    device_id: e538191dfa8e4ec26669c3e1a8b310f3
+    type: action
+    subtype: hold
+    discovery_id: 0x00158d000450a3a7 action_hold
+    id: hold
+  condition: []
+  action:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - single
+      sequence:
+      - target:
+          entity_id: input_boolean.someone_showering
+        data: {}
+        action: input_boolean.turn_on
+    - conditions:
+      - condition: trigger
+        id:
+        - hold
+      sequence:
+      - target:
+          entity_id: input_boolean.someone_showering
+        data: {}
+        action: input_boolean.turn_off
+  mode: parallel
+  max: 10
+- id: '1702656171708'
+  alias: Kitchen counter switch
+  description: 'IKEA mini switch in the kitchen controls the counter lights: on, off,
+    and long press up/down for 100% / 75% brightness.'
+  triggers:
+  - trigger: device
+    domain: mqtt
+    device_id: a73c6a87f8b9a337b02a6f97ec2e8e29
+    type: action
+    subtype: 'on'
+    discovery_id: 0xccccccfffe295757 action_on
+    id: turn_on
+  - trigger: device
+    domain: mqtt
+    device_id: a73c6a87f8b9a337b02a6f97ec2e8e29
+    type: action
+    subtype: 'off'
+    discovery_id: 0xccccccfffe295757 action_off
+    id: turn_off
+  - trigger: device
+    domain: mqtt
+    device_id: a73c6a87f8b9a337b02a6f97ec2e8e29
+    type: action
+    subtype: brightness_move_up
+    discovery_id: 0xccccccfffe295757 action_brightness_move_up
+    id: brightness_up
+  - trigger: device
+    domain: mqtt
+    device_id: a73c6a87f8b9a337b02a6f97ec2e8e29
+    type: action
+    subtype: brightness_move_down
+    discovery_id: 0xccccccfffe295757 action_brightness_move_down
+    id: brightness_down
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: turn_on
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.kitchen_counter
+    - conditions:
+      - condition: trigger
+        id: turn_off
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.kitchen_counter
+    - conditions:
+      - condition: trigger
+        id: brightness_up
+      - condition: state
+        entity_id: light.kitchen_counter
+        state: 'on'
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.kitchen_counter
+        data:
+          brightness_pct: 100
+    - conditions:
+      - condition: trigger
+        id: brightness_down
+      - condition: state
+        entity_id: light.kitchen_counter
+        state: 'on'
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.kitchen_counter
+        data:
+          brightness_pct: 75
+  mode: single
+- id: '1731280069967'
+  alias: Washing machine
+  description: Sends a notification when the washing machine finishes, with the wash
+    duration. Running when power stays above 10 W for 30 s (start time stored in input_datetime.washing_machine_started,
+    survives restarts); done when it stays below 3 W for 1 min.
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.washing_machine_power
+    above: 10
+    for: 00:00:30
+    id: washing_started
+  - trigger: numeric_state
+    entity_id: sensor.washing_machine_power
+    below: 3
+    for: 00:01:00
+    id: washing_finished
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: washing_started
+      - condition: state
+        entity_id: input_boolean.washing_machine_is_running
+        state: 'off'
+      sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.washing_machine_is_running
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.washing_machine_started
+        data:
+          timestamp: '{{ now().timestamp() }}'
+    - conditions:
+      - condition: trigger
+        id: washing_finished
+      - condition: state
+        entity_id: input_boolean.washing_machine_is_running
+        state: 'on'
+      sequence:
+      - action: notify.all_phones
+        data:
+          title: Wasmachine
+          message: '{%- set start = states(''input_datetime.washing_machine_started'')
+            | as_datetime -%}{%- set mins = ((now() - (start | as_local)).total_seconds()
+            // 60) | int if start else 0 -%}{%- set h = mins // 60 -%}{%- set m =
+            mins % 60 -%}De was is klaar.{{ '' Hij heeft '' ~ ((h ~ '' u '') if h
+            > 0 else '''') ~ m ~ '' min gedraaid.'' if 0 < mins < 600 else '''' }}'
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.washing_machine_is_running
+  mode: single
+- id: '1732462382539'
+  alias: Wilma Wake Up
+  description: ''
+  triggers:
+  - trigger: time
+    at: input_datetime.wilma_wake_up
+    id: time-alarm
+  - trigger: state
+    entity_id:
+    - light.bedroom_bedside_light_2
+    from:
+    - 'on'
+    to:
+    - 'off'
+    id: light-off
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - time-alarm
+      - condition: state
+        entity_id: input_boolean.wilma_wake_up_program
+        state: 'on'
+      sequence:
+      - action: light.turn_on
+        metadata: {}
+        data:
+          brightness: 5
+        target:
+          entity_id:
+          - light.bedroom_bedside_light_2
+      - action: input_boolean.turn_on
+        metadata: {}
+        data: {}
+        target:
+          entity_id: input_boolean.wilma_wake_up_sequence_in_progress
+      - repeat:
+          sequence:
+          - action: light.turn_on
+            metadata: {}
+            data:
+              brightness_step: 5
+            target:
+              entity_id:
+              - light.bedroom_bedside_light_2
+          - delay:
+              hours: 0
+              minutes: 1
+              seconds: 0
+              milliseconds: 0
+          until:
+          - condition: or
+            conditions:
+            - condition: numeric_state
+              entity_id: light.bedroom_bedside_light_2
+              attribute: brightness
+              above: 254
+            - condition: state
+              entity_id: light.bedroom_bedside_light_2
+              state: 'off'
+    - conditions:
+      - condition: trigger
+        id:
+        - light-off
+      - condition: state
+        entity_id: input_boolean.wilma_wake_up_program
+        state:
+        - 'on'
+      - condition: state
+        entity_id: input_boolean.wilma_wake_up_sequence_in_progress
+        state:
+        - 'on'
+      sequence:
+      - action: input_boolean.turn_off
+        metadata: {}
+        data: {}
+        target:
+          entity_id:
+          - input_boolean.wilma_wake_up_program
+          - input_boolean.wilma_wake_up_sequence_in_progress
+  mode: restart
+- id: '1739300739511'
+  alias: Office AC
+  description: 'Eco control for the office AC. When it is switched to heat or cool,
+    the setpoint starts at the room temperature (ATC B1CB). In Eco and ''Eco, dan
+    uit'' the setpoint then moves 0.5 °C per step towards the eco limit (heat: up
+    to the max helper, cool: down to the min helper) each time the room reaches it.
+    In ''Eco, dan uit'' the AC turns off once it idles below 25 W for 1 minute, and
+    the mode goes back to Eco. Reconnects (unavailable/unknown → heat) are ignored
+    so they don''t reset the setpoint.'
+  triggers:
+  - trigger: state
+    entity_id: climate.office_ac
+    to: heat
+    not_from:
+    - unavailable
+    - unknown
+    for:
+      seconds: 5
+    id: turned_on_heat
+  - trigger: state
+    entity_id: climate.office_ac
+    to: cool
+    not_from:
+    - unavailable
+    - unknown
+    for:
+      seconds: 5
+    id: turned_on_cool
+  - trigger: state
+    entity_id: sensor.atc_b1cb_temperature
+    id: room_temperature
+  - trigger: numeric_state
+    entity_id: sensor.office_ac_power
+    below: 25
+    for:
+      minutes: 1
+    id: power_low
+  conditions: []
+  actions:
+  - variables:
+      room: '{{ states(''sensor.atc_b1cb_temperature'') | float(0) }}'
+      setpoint: '{{ state_attr(''climate.office_ac'', ''temperature'') | float(0)
+        }}'
+      heat_max: '{{ states(''input_number.office_ac_eco_heat_max_setpoint'') | float(23)
+        }}'
+      cool_min: '{{ states(''input_number.office_ac_eco_cool_min_setpoint'') | float(22)
+        }}'
+  - choose:
+    - alias: AC turned on heat
+      conditions:
+      - condition: trigger
+        id: turned_on_heat
+      - condition: numeric_state
+        entity_id: sensor.atc_b1cb_temperature
+        above: 0
+      sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.office_ac
+        data:
+          temperature: '{{ [((room * 2) | round(0) / 2) + 0.5, 18] | max }}'
+          hvac_mode: heat
+    - alias: AC turned on cool
+      conditions:
+      - condition: trigger
+        id: turned_on_cool
+      - condition: numeric_state
+        entity_id: sensor.atc_b1cb_temperature
+        above: 0
+      sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.office_ac
+        data:
+          temperature: '{{ [(room * 2) | round(0) / 2, 30] | min }}'
+          hvac_mode: cool
+    - alias: Eco step heat
+      conditions:
+      - condition: trigger
+        id: room_temperature
+      - condition: state
+        entity_id: climate.office_ac
+        state: heat
+      - condition: state
+        entity_id: input_select.office_ac_mode
+        state:
+        - Eco
+        - Eco, dan uit
+      - condition: template
+        value_template: '{{ room > 0 and (setpoint - room) | abs <= 0.25 and setpoint
+          < heat_max }}'
+      sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.office_ac
+        data:
+          temperature: '{{ [setpoint + 0.5, heat_max] | min }}'
+          hvac_mode: heat
+    - alias: Eco step cool
+      conditions:
+      - condition: trigger
+        id: room_temperature
+      - condition: state
+        entity_id: climate.office_ac
+        state: cool
+      - condition: state
+        entity_id: input_select.office_ac_mode
+        state:
+        - Eco
+        - Eco, dan uit
+      - condition: template
+        value_template: '{{ room > 0 and (setpoint - room) >= 0.5 and setpoint > cool_min
+          }}'
+      sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.office_ac
+        data:
+          temperature: '{{ [setpoint - 0.5, cool_min] | max }}'
+          hvac_mode: cool
+    - alias: 'Idle: turn off (Eco, dan uit)'
+      conditions:
+      - condition: trigger
+        id: power_low
+      - condition: template
+        value_template: '{{ trigger.from_state.state not in [''unavailable'', ''unknown'']
+          }}'
+      - condition: state
+        entity_id: climate.office_ac
+        state:
+        - heat
+        - cool
+      - condition: state
+        entity_id: input_select.office_ac_mode
+        state: Eco, dan uit
+      sequence:
+      - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.office_ac
+        data:
+          hvac_mode: 'off'
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.office_ac_mode
+        data:
+          option: Eco
+  mode: single
+- id: '1740444250998'
+  alias: Living room AC
+  description: 'Eco control for the living room AC. When it is switched to heat or
+    cool, the setpoint starts at the room temperature (ATC E57E). In Eco and ''Eco,
+    dan uit'' the setpoint then moves 0.5 °C per step towards the eco limit (heat:
+    up to the max helper, cool: down to the min helper) each time the room reaches
+    it. In ''Eco, dan uit'' the AC turns off once it idles below 25 W for 1 minute,
+    and the mode goes back to Eco. Reconnects (unavailable/unknown → heat) are ignored
+    so they don''t reset the setpoint.'
+  triggers:
+  - trigger: state
+    entity_id: climate.living_room_ac
+    to: heat
+    not_from:
+    - unavailable
+    - unknown
+    for:
+      seconds: 5
+    id: turned_on_heat
+  - trigger: state
+    entity_id: climate.living_room_ac
+    to: cool
+    not_from:
+    - unavailable
+    - unknown
+    for:
+      seconds: 5
+    id: turned_on_cool
+  - trigger: state
+    entity_id: sensor.atc_e57e_temperature
+    id: room_temperature
+  - trigger: numeric_state
+    entity_id: sensor.living_room_ac_power
+    below: 25
+    for:
+      minutes: 1
+    id: power_low
+  conditions: []
+  actions:
+  - variables:
+      room: '{{ states(''sensor.atc_e57e_temperature'') | float(0) }}'
+      setpoint: '{{ state_attr(''climate.living_room_ac'', ''temperature'') | float(0)
+        }}'
+      heat_max: '{{ states(''input_number.living_room_ac_eco_heat_max_setpoint'')
+        | float(23) }}'
+      cool_min: '{{ states(''input_number.living_room_ac_eco_cool_min_setpoint'')
+        | float(22) }}'
+  - choose:
+    - alias: AC turned on heat
+      conditions:
+      - condition: trigger
+        id: turned_on_heat
+      - condition: numeric_state
+        entity_id: sensor.atc_e57e_temperature
+        above: 0
+      sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.living_room_ac
+        data:
+          temperature: '{{ [((room * 2) | round(0) / 2) + 0.5, 18] | max }}'
+          hvac_mode: heat
+    - alias: AC turned on cool
+      conditions:
+      - condition: trigger
+        id: turned_on_cool
+      - condition: numeric_state
+        entity_id: sensor.atc_e57e_temperature
+        above: 0
+      sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.living_room_ac
+        data:
+          temperature: '{{ [(room * 2) | round(0) / 2, 30] | min }}'
+          hvac_mode: cool
+    - alias: Eco step heat
+      conditions:
+      - condition: trigger
+        id: room_temperature
+      - condition: state
+        entity_id: climate.living_room_ac
+        state: heat
+      - condition: state
+        entity_id: input_select.living_room_ac_mode
+        state:
+        - Eco
+        - Eco, dan uit
+      - condition: template
+        value_template: '{{ room > 0 and (setpoint - room) | abs <= 0.25 and setpoint
+          < heat_max }}'
+      sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.living_room_ac
+        data:
+          temperature: '{{ [setpoint + 0.5, heat_max] | min }}'
+          hvac_mode: heat
+    - alias: Eco step cool
+      conditions:
+      - condition: trigger
+        id: room_temperature
+      - condition: state
+        entity_id: climate.living_room_ac
+        state: cool
+      - condition: state
+        entity_id: input_select.living_room_ac_mode
+        state:
+        - Eco
+        - Eco, dan uit
+      - condition: template
+        value_template: '{{ room > 0 and (setpoint - room) >= 0.5 and setpoint > cool_min
+          }}'
+      sequence:
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.living_room_ac
+        data:
+          temperature: '{{ [setpoint - 0.5, cool_min] | max }}'
+          hvac_mode: cool
+    - alias: 'Idle: turn off (Eco, dan uit)'
+      conditions:
+      - condition: trigger
+        id: power_low
+      - condition: template
+        value_template: '{{ trigger.from_state.state not in [''unavailable'', ''unknown'']
+          }}'
+      - condition: state
+        entity_id: climate.living_room_ac
+        state:
+        - heat
+        - cool
+      - condition: state
+        entity_id: input_select.living_room_ac_mode
+        state: Eco, dan uit
+      sequence:
+      - action: climate.set_hvac_mode
+        target:
+          entity_id: climate.living_room_ac
+        data:
+          hvac_mode: 'off'
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.living_room_ac_mode
+        data:
+          option: Eco
+  mode: single
+- id: '1763251605742'
+  alias: Living room AC morning start
+  description: At 07:00, switch the living room AC to heat when it is off and it is
+    cold inside (ATC E57E below 21 °C) and outside (below 10 °C). Outside temperature
+    comes from the old KNMI entity until the weather source is chosen.
+  triggers:
+  - trigger: time
+    at: 07:00:00
+  conditions:
+  - condition: state
+    entity_id: climate.living_room_ac
+    state: 'off'
+  - condition: numeric_state
+    entity_id: sensor.atc_e57e_temperature
+    below: 21
+  - condition: numeric_state
+    entity_id: weather.knmi_home
+    attribute: temperature
+    below: 10
+  actions:
+  - action: climate.set_hvac_mode
+    target:
+      entity_id: climate.living_room_ac
+    data:
+      hvac_mode: heat
+  mode: single
+- id: '1764460527419'
+  alias: Doorbell
+  description: Notifies all phones when someone rings the front door, with the camera
+    image (fetched by the app, no public snapshot file). At most one notification
+    per 30 seconds.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.voordeur_bezoeker
+    from: 'off'
+    to: 'on'
+  conditions: []
+  actions:
+  - action: notify.all_phones
+    data:
+      title: Deurbel
+      message: Er staat iemand voor de deur.
+      data:
+        entity_id: camera.voordeur_vloeiend
+        url: https://reolink.com/ulink
+        actions:
+        - action: URI
+          title: Camera bekijken
+          uri: https://reolink.com/ulink
+        - action: URI
+          title: Dashboard openen
+          uri: /dashboard-experimental/doorbell
+  - delay:
+      seconds: 30
+  mode: single
+- id: '1765118757750'
+  alias: Christmas lights
+  description: Switches the Christmas lights (tree + window strip) on and off together
+    with the living room lights, also during Away lights. Does nothing while the Christmas
+    lights are unavailable (plugs stored outside the season).
+  triggers:
+  - trigger: state
+    entity_id: light.living_room_lights
+    to: 'on'
+    id: living_room_lights_on
+  - trigger: state
+    entity_id: light.living_room_lights
+    to: 'off'
+    id: living_room_lights_off
+  conditions:
+  - condition: not
+    conditions:
+    - condition: state
+      entity_id: switch.christmas_lights
+      state: unavailable
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: living_room_lights_on
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.christmas_lights
+    - conditions:
+      - condition: trigger
+        id: living_room_lights_off
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.christmas_lights
+  mode: restart
+- id: '1777228187122'
+  alias: Solar export at negative price
+  description: 'Sets the inverter export limit to 0% while the ENTSO-e market price
+    is negative and back to 100% when it is positive again; the panels keep powering
+    the house. Self-correcting: checks on every price change, when the inverter comes
+    back online and at Home Assistant start, and only acts (and notifies Mike) when
+    the limit has to change. Revisit the threshold when salderen ends on 2027-01-01.'
+  triggers:
+  - trigger: state
+    entity_id: sensor.current_electricity_market_price
+    id: price_changed
+  - trigger: state
+    entity_id: number.attic_inverter_export_limit
+    from: unavailable
+    id: inverter_online
+  - trigger: homeassistant
+    event: start
+    id: ha_start
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: numeric_state
+        entity_id: sensor.current_electricity_market_price
+        below: 0
+      - condition: numeric_state
+        entity_id: number.attic_inverter_export_limit
+        above: 0
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.attic_inverter_export_limit
+        data:
+          value: 0
+      - action: notify.mike_phone
+        data:
+          title: Stroomprijs
+          message: Stroomprijs is negatief (€ {{ ('%.3f' | format(states('sensor.current_electricity_market_price')
+            | float(0))) | replace('.', ',') | replace('-', '−') }}/kWh). Teruglevering
+            staat uit.
+    - conditions:
+      - condition: numeric_state
+        entity_id: sensor.current_electricity_market_price
+        above: 0
+      - condition: numeric_state
+        entity_id: number.attic_inverter_export_limit
+        below: 100
+      sequence:
+      - action: number.set_value
+        target:
+          entity_id: number.attic_inverter_export_limit
+        data:
+          value: 100
+      - action: notify.mike_phone
+        data:
+          title: Stroomprijs
+          message: Stroomprijs is weer positief (€ {{ ('%.3f' | format(states('sensor.current_electricity_market_price')
+            | float(0))) | replace('.', ',') | replace('-', '−') }}/kWh). Teruglevering
+            staat weer aan.
+  mode: queued
+  max: 5
+- id: '1781999747720'
+  alias: High phase load
+  description: Notifies Mike when a phase draws more than 22.5 A (90% of the 25 A
+    main fuse) for at least 2 minutes. Short spikes are ignored; current sensors count
+    both import and export.
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.current_phase_l1
+    above: 22.5
+    for:
+      minutes: 2
+    id: l1
+  - trigger: numeric_state
+    entity_id: sensor.current_phase_l2
+    above: 22.5
+    for:
+      minutes: 2
+    id: l2
+  - trigger: numeric_state
+    entity_id: sensor.current_phase_l3
+    above: 22.5
+    for:
+      minutes: 2
+    id: l3
+  conditions: []
+  actions:
+  - variables:
+      current: '{{ states(trigger.entity_id) | float(0) | round(0) | int }}'
+  - action: notify.mike_phone
+    data:
+      title: Meterkast
+      message: '{{ trigger.id | upper }} trekt {{ current }} A, {{ (current / 25 *
+        100) | round(0) | int }}% van de 25 A-zekering.'
+  mode: queued
+  max: 3
+- id: '1794785870130'
+  alias: Living room AC temperature sync
+  description: Sends the ATC E57E room temperature to the living room MHI AC every
+    2 minutes, also while the AC is off, so its reported temperature stays correct.
+    Without a value for 5 minutes the AC falls back to its internal sensor (reads
+    too warm, near the ceiling). Also sends right after the controller (re)connects,
+    so a reboot does not show the internal sensor for 2 minutes.
+  triggers:
+  - trigger: time_pattern
+    minutes: /2
+    id: every_2_min
+  - trigger: state
+    entity_id: climate.living_room_ac
+    from: 'off'
+    id: ac_turned_on
+  - trigger: state
+    entity_id: binary_sensor.living_room_ac_connected
+    to: 'on'
+    for:
+      seconds: 5
+    id: controller_connected
+  conditions:
+  - condition: numeric_state
+    entity_id: sensor.atc_e57e_temperature
+    above: 0
+    below: 45
+  - condition: state
+    entity_id: binary_sensor.living_room_ac_connected
+    state: 'on'
+  actions:
+  - action: mqtt.publish
+    data:
+      topic: Living-Room-MHI-AC-Ctrl/set/Troom
+      payload: '{{ states(''sensor.atc_e57e_temperature'') }}'
+      qos: 0
+      retain: false
+  mode: single
+- id: '1794785870365'
+  alias: Office AC temperature sync
+  description: Sends the ATC B1CB room temperature to the office MHI AC every 2 minutes,
+    also while the AC is off, so its reported temperature stays correct. Without a
+    value for 5 minutes the AC falls back to its internal sensor. Also sends right
+    after the controller (re)connects, so a reboot does not show the internal sensor
+    for 2 minutes.
+  triggers:
+  - trigger: time_pattern
+    minutes: /2
+    id: every_2_min
+  - trigger: state
+    entity_id: climate.office_ac
+    from: 'off'
+    id: ac_turned_on
+  - trigger: state
+    entity_id: binary_sensor.office_ac_connected
+    to: 'on'
+    for:
+      seconds: 5
+    id: controller_connected
+  conditions:
+  - condition: numeric_state
+    entity_id: sensor.atc_b1cb_temperature
+    above: 0
+    below: 45
+  - condition: state
+    entity_id: binary_sensor.office_ac_connected
+    state: 'on'
+  actions:
+  - action: mqtt.publish
+    data:
+      topic: Office-MHI-AC-Ctrl/set/Troom
+      payload: '{{ states(''sensor.atc_b1cb_temperature'') }}'
+      qos: 0
+      retain: false
+  mode: single
+- id: '1795013034723'
+  alias: GoodWe inverter alerts
+  description: Notifies when the GoodWe inverter reports an error, a lasting warning,
+    fault mode, derating or high grid voltage, when it is unreachable for an hour
+    while the sun is above 5°, and at sunset when it produced nothing that day (a
+    sleeping inverter on dark winter days is normal).
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.attic_inverter_error_codes
+    above: 0
+    for:
+      minutes: 2
+    id: error
+  - trigger: numeric_state
+    entity_id: sensor.attic_inverter_warning_code
+    above: 0
+    for:
+      minutes: 10
+    id: warning
+  - trigger: state
+    entity_id: sensor.attic_inverter_work_mode
+    to: Fault Mode
+    for:
+      minutes: 2
+    id: fault
+  - trigger: state
+    entity_id: sensor.attic_inverter_derating_mode
+    not_to:
+    - ''
+    - unavailable
+    - unknown
+    for:
+      minutes: 10
+    id: derating
+  - trigger: numeric_state
+    entity_id:
+    - sensor.attic_inverter_grid_voltage_l1
+    - sensor.attic_inverter_grid_voltage_l2
+    - sensor.attic_inverter_grid_voltage_l3
+    above: 250
+    for:
+      minutes: 5
+    id: voltage
+  - trigger: sun
+    event: sunset
+    id: no_production
+  - trigger: state
+    entity_id: sensor.attic_inverter_pv_power
+    to:
+    - unavailable
+    - unknown
+    for:
+      hours: 1
+    id: unreachable
+  - trigger: numeric_state
+    entity_id: sun.sun
+    attribute: elevation
+    above: 5
+    id: unreachable
+  conditions:
+  - or:
+    - not:
+      - condition: trigger
+        id: no_production
+    - condition: numeric_state
+      entity_id: sensor.attic_inverter_energy_today
+      below: 0.1
+    - condition: state
+      entity_id: sensor.attic_inverter_energy_today
+      state:
+      - unavailable
+      - unknown
+  - or:
+    - not:
+      - condition: trigger
+        id: unreachable
+    - and:
+      - condition: numeric_state
+        entity_id: sun.sun
+        attribute: elevation
+        above: 5
+      - condition: state
+        entity_id: sensor.attic_inverter_pv_power
+        state:
+        - unavailable
+        - unknown
+        for:
+          hours: 1
+  actions:
+  - action: notify.mike_phone
+    data:
+      title: Omvormer
+      message: '{% if trigger.id == ''error'' %}Foutcode {{ states(''sensor.attic_inverter_error_codes'')
+        }} actief.
+
+        {% elif trigger.id == ''warning'' %}Waarschuwingscode {{ states(''sensor.attic_inverter_warning_code'')
+        }} al 10 minuten actief.
+
+        {% elif trigger.id == ''fault'' %}Omvormer staat in storing.
+
+        {% elif trigger.id == ''derating'' %}Omvormer begrenst het vermogen: {{ states(''sensor.attic_inverter_derating_mode'')
+        }}.
+
+        {% elif trigger.id == ''voltage'' %}Netspanning {{ trigger.entity_id[-2:]
+        | upper }} is {{ (trigger.to_state.state | float(0) | round(1) | string).replace(''.'',
+        '','') }} V (uitschakelgrens 253 V).
+
+        {% elif trigger.id == ''unreachable'' %}Omvormer is al een uur niet bereikbaar
+        terwijl de zon op is.
+
+        {% else %}Omvormer heeft vandaag niets opgewekt.{% endif %}'
+  mode: queued
