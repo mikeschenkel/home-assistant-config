@@ -24,7 +24,6 @@
     - "3"
     - "4"
     - "auto"
-  power_command_topic: "Office-MHI-AC-Ctrl/set/Power"
   mode_command_topic: "Office-MHI-AC-Ctrl/set/Mode"
   mode_state_topic: "Office-MHI-AC-Ctrl/Mode"
   temperature_command_topic: "Office-MHI-AC-Ctrl/set/Tsetpoint"
