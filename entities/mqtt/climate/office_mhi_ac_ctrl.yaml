@@ -1,6 +1,15 @@
 ---
-- name: Office AC
+- name: null
+  device: &office_ac_device
+    identifiers: ["office_mhi_ac_ctrl"]
+    name: AC Kantoor
+    manufacturer: Mitsubishi Heavy Industries
+    model: MHI-AC-Ctrl
+    suggested_area: Kantoor
   unique_id: 63a4aba1-76c0-4cdb-9889-a9ea3cc3bcde
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   initial: 22
   min_temp: 18
   max_temp: 30
@@ -17,7 +26,7 @@
     - "2"
     - "3"
     - "4"
-    - "Swing"
+    - "swing"
   fan_modes:
     - "1"
     - "2"
@@ -33,3 +42,4 @@
   swing_mode_command_topic: "Office-MHI-AC-Ctrl/set/Vanes"
   swing_mode_state_topic: "Office-MHI-AC-Ctrl/Vanes"
   current_temperature_topic: "Office-MHI-AC-Ctrl/Troom"
+  current_temperature_template: "{% set atc = states('sensor.atc_b1cb_temperature') %}{{ atc if is_number(atc) else value }}"

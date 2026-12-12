@@ -1,6 +1,15 @@
 ---
-- name: Living Room AC
+- name: null
+  device: &living_room_ac_device
+    identifiers: ["living_room_mhi_ac_ctrl"]
+    name: AC Woonkamer
+    manufacturer: Mitsubishi Heavy Industries
+    model: MHI-AC-Ctrl
+    suggested_area: Woonkamer
   unique_id: 131e8d4a-5102-4ba1-b462-3c55caad1049
+  availability_topic: "Living-Room-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   initial: 22
   min_temp: 18
   max_temp: 30
@@ -17,7 +26,7 @@
     - "2"
     - "3"
     - "4"
-    - "Swing"
+    - "swing"
   fan_modes:
     - "1"
     - "2"
@@ -33,3 +42,4 @@
   swing_mode_command_topic: "Living-Room-MHI-AC-Ctrl/set/Vanes"
   swing_mode_state_topic: "Living-Room-MHI-AC-Ctrl/Vanes"
   current_temperature_topic: "Living-Room-MHI-AC-Ctrl/Troom"
+  current_temperature_template: "{% set atc = states('sensor.atc_e57e_temperature') %}{{ atc if is_number(atc) else value }}"

@@ -1,0 +1,27 @@
+---
+- name: Verbinding
+  unique_id: living_room_ac_connected
+  default_entity_id: binary_sensor.living_room_ac_connected
+  state_topic: "Living-Room-MHI-AC-Ctrl/connected"
+  payload_on: "1"
+  payload_off: "0"
+  device_class: connectivity
+  entity_category: diagnostic
+  device: &living_room_ac_device
+    identifiers: ["living_room_mhi_ac_ctrl"]
+    name: AC Woonkamer
+    manufacturer: Mitsubishi Heavy Industries
+    model: MHI-AC-Ctrl
+    suggested_area: Woonkamer
+
+- name: Ontdooien
+  unique_id: living_room_ac_defrost
+  default_entity_id: binary_sensor.living_room_ac_defrost
+  availability_topic: "Living-Room-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  state_topic: "Living-Room-MHI-AC-Ctrl/OpData/DEFROST"
+  payload_on: "on"
+  payload_off: "off"
+  icon: mdi:snowflake-melt
+  device: *living_room_ac_device

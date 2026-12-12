@@ -1,87 +1,145 @@
 ---
-- name: "Office MHI AC Connected"
-  state_topic: "Office-MHI-AC-Ctrl/connected"
-
-- name: "Office MHI AC Power"
-  state_topic: "Office-MHI-AC-Ctrl/Power"
-  icon: mdi:power
-
-- name: "Office MHI AC Mode"
-  state_topic: "Office-MHI-AC-Ctrl/Mode"
-  icon: mdi:air-conditioner
-
-- name: "Office MHI AC Troom"
-  state_topic: "Office-MHI-AC-Ctrl/Troom"
-  icon: mdi:thermostat
-  device_class: temperature
-  unit_of_measurement: "°C"
-
-- name: "Office MHI AC Tsetpoint"
-  state_topic: "Office-MHI-AC-Ctrl/Tsetpoint"
-  icon: mdi:thermostat
-  device_class: temperature
-  unit_of_measurement: "°C"
-
-- name: "Office MHI AC Errorcode"
-  state_topic: "Office-MHI-AC-Ctrl/Errorcode"
-  icon: mdi:alert-circle
-
-- name: "Office MHI AC - OpData - Mode"
-  state_topic: "Office-MHI-AC-Ctrl/OpData/Mode"
-  icon: mdi:air-conditioner
-
-- name: "Office MHI AC - OpData - Tsetpoint"
-  state_topic: "Office-MHI-AC-Ctrl/OpData/Tsetpoint"
-  icon: mdi:thermostat
-  device_class: temperature
-  unit_of_measurement: "°C"
-
-- name: "Office MHI AC - OpData - Return Air"
-  state_topic: "Office-MHI-AC-Ctrl/OpData/RETURN-AIR"
-  device_class: temperature
-  unit_of_measurement: "°C"
-
-- name: "Office MHI AC Outdoor temperature"
+- name: Buitentemperatuur
+  unique_id: office_mhi_ac_outdoor_temperature
+  default_entity_id: sensor.office_ac_outdoor_temperature
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   state_topic: "Office-MHI-AC-Ctrl/OpData/OUTDOOR"
   device_class: temperature
   unit_of_measurement: "°C"
+  state_class: measurement
+  device: &office_ac_device
+    identifiers: ["office_mhi_ac_ctrl"]
+    name: AC Kantoor
+    manufacturer: Mitsubishi Heavy Industries
+    model: MHI-AC-Ctrl
+    suggested_area: Kantoor
 
-- name: "Office MHI AC Compressor frequency"
+- name: Retourlucht
+  unique_id: office_mhi_ac_opdata_return_air
+  default_entity_id: sensor.office_ac_return_air_temperature
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  state_topic: "Office-MHI-AC-Ctrl/OpData/RETURN-AIR"
+  device_class: temperature
+  unit_of_measurement: "°C"
+  state_class: measurement
+  device: *office_ac_device
+
+- name: Werkelijk setpoint
+  unique_id: office_mhi_ac_opdata_tsetpoint
+  default_entity_id: sensor.office_ac_operating_setpoint
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  state_topic: "Office-MHI-AC-Ctrl/OpData/Tsetpoint"
+  device_class: temperature
+  unit_of_measurement: "°C"
+  icon: mdi:thermostat
+  device: *office_ac_device
+
+- name: Werkelijke modus
+  unique_id: office_mhi_ac_opdata_mode
+  default_entity_id: sensor.office_ac_operating_mode
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  state_topic: "Office-MHI-AC-Ctrl/OpData/Mode"
+  icon: mdi:air-conditioner
+  device: *office_ac_device
+
+- name: Compressorfrequentie
+  unique_id: office_mhi_ac_compressor_frequency
+  default_entity_id: sensor.office_ac_compressor_frequency
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   state_topic: "Office-MHI-AC-Ctrl/OpData/COMP"
   device_class: frequency
   unit_of_measurement: "Hz"
-  icon: mdi:current-ac
+  state_class: measurement
+  device: *office_ac_device
 
-- name: "Office MHI AC Current"
+- name: Compressorstroom
+  unique_id: office_mhi_ac_current
+  default_entity_id: sensor.office_ac_compressor_current
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   state_topic: "Office-MHI-AC-Ctrl/OpData/CT"
   device_class: current
   unit_of_measurement: "A"
-  icon: mdi:current-ac
+  state_class: measurement
+  device: *office_ac_device
 
-- name: "Office MHI AC Indoor fan speed"
+- name: Ventilator binnen
+  unique_id: office_mhi_ac_indoor_fan_speed
+  default_entity_id: sensor.office_ac_indoor_fan_speed
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   state_topic: "Office-MHI-AC-Ctrl/OpData/IU-FANSPEED"
-  icon: mdi:fan-speed-1
+  icon: mdi:fan
+  entity_category: diagnostic
+  device: *office_ac_device
 
-- name: "Office MHI AC Outdoor fan speed"
+- name: Ventilator buiten
+  unique_id: office_mhi_ac_outdoor_fan_speed
+  default_entity_id: sensor.office_ac_outdoor_fan_speed
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   state_topic: "Office-MHI-AC-Ctrl/OpData/OU-FANSPEED"
-  icon: mdi:fan-speed-2
+  icon: mdi:fan
+  entity_category: diagnostic
+  device: *office_ac_device
 
-- name: "Office MHI AC Running hours indoor unit"
+- name: Draaiuren binnenunit
+  unique_id: office_mhi_ac_running_hours_indoor_unit
+  default_entity_id: sensor.office_ac_indoor_unit_hours
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   state_topic: "Office-MHI-AC-Ctrl/OpData/TOTAL-IU-RUN"
   device_class: duration
   unit_of_measurement: "h"
-  icon: mdi:clock-time-four
+  state_class: total_increasing
+  entity_category: diagnostic
+  device: *office_ac_device
 
-- name: "Office MHI AC Running hours compressor"
+- name: Draaiuren compressor
+  unique_id: office_mhi_ac_running_hours_compressor
+  default_entity_id: sensor.office_ac_compressor_hours
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
   state_topic: "Office-MHI-AC-Ctrl/OpData/TOTAL-COMP-RUN"
   device_class: duration
   unit_of_measurement: "h"
-  icon: mdi:clock-time-four
+  state_class: total_increasing
+  entity_category: diagnostic
+  device: *office_ac_device
 
-- name: "Office MHI AC Protection number compressor"
-  state_topic: "Office-MHI-AC-Ctrl/OpData/PROTECTION-NO"
+- name: Foutcode
+  unique_id: office_mhi_ac_errorcode
+  default_entity_id: sensor.office_ac_error_code
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  state_topic: "Office-MHI-AC-Ctrl/Errorcode"
   icon: mdi:alert-circle
+  entity_category: diagnostic
+  device: *office_ac_device
 
-- name: "Office MHI AC defrost control"
-  state_topic: "Office-MHI-AC-Ctrl/OpData/DEFROST"
-  icon: mdi:car-defrost-front
+- name: Beveiliging compressor
+  unique_id: office_mhi_ac_protection_number_compressor
+  default_entity_id: sensor.office_ac_compressor_protection
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  state_topic: "Office-MHI-AC-Ctrl/OpData/PROTECTION-NO"
+  icon: mdi:shield-alert
+  entity_category: diagnostic
+  device: *office_ac_device

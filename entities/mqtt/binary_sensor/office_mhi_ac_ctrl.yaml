@@ -1,0 +1,27 @@
+---
+- name: Verbinding
+  unique_id: office_ac_connected
+  default_entity_id: binary_sensor.office_ac_connected
+  state_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_on: "1"
+  payload_off: "0"
+  device_class: connectivity
+  entity_category: diagnostic
+  device: &office_ac_device
+    identifiers: ["office_mhi_ac_ctrl"]
+    name: AC Kantoor
+    manufacturer: Mitsubishi Heavy Industries
+    model: MHI-AC-Ctrl
+    suggested_area: Kantoor
+
+- name: Ontdooien
+  unique_id: office_ac_defrost
+  default_entity_id: binary_sensor.office_ac_defrost
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  state_topic: "Office-MHI-AC-Ctrl/OpData/DEFROST"
+  payload_on: "on"
+  payload_off: "off"
+  icon: mdi:snowflake-melt
+  device: *office_ac_device

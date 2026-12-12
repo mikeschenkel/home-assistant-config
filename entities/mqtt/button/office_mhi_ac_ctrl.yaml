@@ -1,0 +1,17 @@
+---
+- name: Module herstarten
+  unique_id: office_ac_controller_restart
+  default_entity_id: button.office_ac_controller_restart
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  command_topic: "Office-MHI-AC-Ctrl/set/reset"
+  payload_press: reset
+  device_class: restart
+  entity_category: config
+  device: &office_ac_device
+    identifiers: ["office_mhi_ac_ctrl"]
+    name: AC Kantoor
+    manufacturer: Mitsubishi Heavy Industries
+    model: MHI-AC-Ctrl
+    suggested_area: Kantoor

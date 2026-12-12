@@ -6,5 +6,5 @@ recorder:
       - sun.sun
       - automation.living_room_ac
       - automation.office_ac
-      - automation.ac_room_temp_sync_living_room
-      - automation.ac_room_temp_sync_office
+      - automation.living_room_ac_temperature_sync
+      - automation.office_ac_temperature_sync
