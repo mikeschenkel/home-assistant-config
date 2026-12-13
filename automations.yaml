@@ -618,7 +618,7 @@
           uri: https://reolink.com/ulink
         - action: URI
           title: Dashboard openen
-          uri: /dashboard-experimental/doorbell
+          uri: /dashboard-main/doorbell
   - delay:
       seconds: 30
   mode: single
