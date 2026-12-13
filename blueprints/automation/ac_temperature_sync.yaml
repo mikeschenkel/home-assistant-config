@@ -1,0 +1,67 @@
+blueprint:
+  name: AC temperature sync
+  description: Sends the room temperature to an MHI-AC-Ctrl controller over MQTT every
+    2 minutes, when the AC is switched on and right after the controller (re)connects,
+    also while the AC is off. The AC then regulates on the room sensor; without a
+    value for 5 minutes it falls back to its internal sensor (near the ceiling, reads
+    too warm).
+  domain: automation
+  author: Mike
+  homeassistant:
+    min_version: 2025.1.0
+  input:
+    climate_entity:
+      name: AC
+      selector:
+        entity:
+          domain: climate
+    room_sensor:
+      name: Room temperature sensor
+      selector:
+        entity:
+          domain: sensor
+          device_class: temperature
+    connected_sensor:
+      name: Controller connection sensor
+      selector:
+        entity:
+          domain: binary_sensor
+          device_class: connectivity
+    mqtt_prefix:
+      name: MQTT topic prefix
+      description: The controller's topic prefix, for example Office-MHI-AC-Ctrl.
+      selector:
+        text:
+mode: single
+variables:
+  room_sensor: !input room_sensor
+  mqtt_prefix: !input mqtt_prefix
+triggers:
+- trigger: time_pattern
+  minutes: /2
+  id: every_2_min
+- trigger: state
+  entity_id: !input climate_entity
+  from: 'off'
+  id: ac_turned_on
+- trigger: state
+  entity_id: !input connected_sensor
+  to: 'on'
+  for:
+    seconds: 5
+  id: controller_connected
+conditions:
+- condition: numeric_state
+  entity_id: !input room_sensor
+  above: 0
+  below: 45
+- condition: state
+  entity_id: !input connected_sensor
+  state: 'on'
+actions:
+- action: mqtt.publish
+  data:
+    topic: '{{ mqtt_prefix }}/set/Troom'
+    payload: '{{ states(room_sensor) }}'
+    qos: 0
+    retain: false

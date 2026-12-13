@@ -540,144 +540,15 @@
     In ''Eco, dan uit'' the AC turns off once it idles below 25 W for 1 minute, and
     the mode goes back to Eco. Reconnects (unavailable/unknown → heat) are ignored
     so they don''t reset the setpoint.'
-  triggers:
-  - trigger: state
-    entity_id: climate.office_ac
-    to: heat
-    not_from:
-    - unavailable
-    - unknown
-    for:
-      seconds: 5
-    id: turned_on_heat
-  - trigger: state
-    entity_id: climate.office_ac
-    to: cool
-    not_from:
-    - unavailable
-    - unknown
-    for:
-      seconds: 5
-    id: turned_on_cool
-  - trigger: state
-    entity_id: sensor.atc_b1cb_temperature
-    id: room_temperature
-  - trigger: numeric_state
-    entity_id: sensor.office_ac_power
-    below: 25
-    for:
-      minutes: 1
-    id: power_low
-  conditions: []
-  actions:
-  - variables:
-      room: '{{ states(''sensor.atc_b1cb_temperature'') | float(0) }}'
-      setpoint: '{{ state_attr(''climate.office_ac'', ''temperature'') | float(0)
-        }}'
-      heat_max: '{{ states(''input_number.office_ac_eco_heat_max_setpoint'') | float(23)
-        }}'
-      cool_min: '{{ states(''input_number.office_ac_eco_cool_min_setpoint'') | float(22)
-        }}'
-  - choose:
-    - alias: AC turned on heat
-      conditions:
-      - condition: trigger
-        id: turned_on_heat
-      - condition: numeric_state
-        entity_id: sensor.atc_b1cb_temperature
-        above: 0
-      sequence:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.office_ac
-        data:
-          temperature: '{{ [((room * 2) | round(0) / 2) + 0.5, 18] | max }}'
-          hvac_mode: heat
-    - alias: AC turned on cool
-      conditions:
-      - condition: trigger
-        id: turned_on_cool
-      - condition: numeric_state
-        entity_id: sensor.atc_b1cb_temperature
-        above: 0
-      sequence:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.office_ac
-        data:
-          temperature: '{{ [(room * 2) | round(0) / 2, 30] | min }}'
-          hvac_mode: cool
-    - alias: Eco step heat
-      conditions:
-      - condition: trigger
-        id: room_temperature
-      - condition: state
-        entity_id: climate.office_ac
-        state: heat
-      - condition: state
-        entity_id: input_select.office_ac_mode
-        state:
-        - Eco
-        - Eco, dan uit
-      - condition: template
-        value_template: '{{ room > 0 and (setpoint - room) | abs <= 0.25 and setpoint
-          < heat_max }}'
-      sequence:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.office_ac
-        data:
-          temperature: '{{ [setpoint + 0.5, heat_max] | min }}'
-          hvac_mode: heat
-    - alias: Eco step cool
-      conditions:
-      - condition: trigger
-        id: room_temperature
-      - condition: state
-        entity_id: climate.office_ac
-        state: cool
-      - condition: state
-        entity_id: input_select.office_ac_mode
-        state:
-        - Eco
-        - Eco, dan uit
-      - condition: template
-        value_template: '{{ room > 0 and (setpoint - room) >= 0.5 and setpoint > cool_min
-          }}'
-      sequence:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.office_ac
-        data:
-          temperature: '{{ [setpoint - 0.5, cool_min] | max }}'
-          hvac_mode: cool
-    - alias: 'Idle: turn off (Eco, dan uit)'
-      conditions:
-      - condition: trigger
-        id: power_low
-      - condition: template
-        value_template: '{{ trigger.from_state.state not in [''unavailable'', ''unknown'']
-          }}'
-      - condition: state
-        entity_id: climate.office_ac
-        state:
-        - heat
-        - cool
-      - condition: state
-        entity_id: input_select.office_ac_mode
-        state: Eco, dan uit
-      sequence:
-      - action: climate.set_hvac_mode
-        target:
-          entity_id: climate.office_ac
-        data:
-          hvac_mode: 'off'
-      - action: input_select.select_option
-        target:
-          entity_id: input_select.office_ac_mode
-        data:
-          option: Eco
-  mode: single
+  use_blueprint:
+    path: ac_control.yaml
+    input:
+      climate_entity: climate.office_ac
+      room_sensor: sensor.atc_b1cb_temperature
+      power_sensor: sensor.office_ac_power
+      mode_select: input_select.office_ac_mode
+      heat_max_helper: input_number.office_ac_eco_heat_max_setpoint
+      cool_min_helper: input_number.office_ac_eco_cool_min_setpoint
 - id: '1740444250998'
   alias: Living room AC
   description: 'Eco control for the living room AC. When it is switched to heat or
@@ -687,144 +558,15 @@
     it. In ''Eco, dan uit'' the AC turns off once it idles below 25 W for 1 minute,
     and the mode goes back to Eco. Reconnects (unavailable/unknown → heat) are ignored
     so they don''t reset the setpoint.'
-  triggers:
-  - trigger: state
-    entity_id: climate.living_room_ac
-    to: heat
-    not_from:
-    - unavailable
-    - unknown
-    for:
-      seconds: 5
-    id: turned_on_heat
-  - trigger: state
-    entity_id: climate.living_room_ac
-    to: cool
-    not_from:
-    - unavailable
-    - unknown
-    for:
-      seconds: 5
-    id: turned_on_cool
-  - trigger: state
-    entity_id: sensor.atc_e57e_temperature
-    id: room_temperature
-  - trigger: numeric_state
-    entity_id: sensor.living_room_ac_power
-    below: 25
-    for:
-      minutes: 1
-    id: power_low
-  conditions: []
-  actions:
-  - variables:
-      room: '{{ states(''sensor.atc_e57e_temperature'') | float(0) }}'
-      setpoint: '{{ state_attr(''climate.living_room_ac'', ''temperature'') | float(0)
-        }}'
-      heat_max: '{{ states(''input_number.living_room_ac_eco_heat_max_setpoint'')
-        | float(23) }}'
-      cool_min: '{{ states(''input_number.living_room_ac_eco_cool_min_setpoint'')
-        | float(22) }}'
-  - choose:
-    - alias: AC turned on heat
-      conditions:
-      - condition: trigger
-        id: turned_on_heat
-      - condition: numeric_state
-        entity_id: sensor.atc_e57e_temperature
-        above: 0
-      sequence:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.living_room_ac
-        data:
-          temperature: '{{ [((room * 2) | round(0) / 2) + 0.5, 18] | max }}'
-          hvac_mode: heat
-    - alias: AC turned on cool
-      conditions:
-      - condition: trigger
-        id: turned_on_cool
-      - condition: numeric_state
-        entity_id: sensor.atc_e57e_temperature
-        above: 0
-      sequence:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.living_room_ac
-        data:
-          temperature: '{{ [(room * 2) | round(0) / 2, 30] | min }}'
-          hvac_mode: cool
-    - alias: Eco step heat
-      conditions:
-      - condition: trigger
-        id: room_temperature
-      - condition: state
-        entity_id: climate.living_room_ac
-        state: heat
-      - condition: state
-        entity_id: input_select.living_room_ac_mode
-        state:
-        - Eco
-        - Eco, dan uit
-      - condition: template
-        value_template: '{{ room > 0 and (setpoint - room) | abs <= 0.25 and setpoint
-          < heat_max }}'
-      sequence:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.living_room_ac
-        data:
-          temperature: '{{ [setpoint + 0.5, heat_max] | min }}'
-          hvac_mode: heat
-    - alias: Eco step cool
-      conditions:
-      - condition: trigger
-        id: room_temperature
-      - condition: state
-        entity_id: climate.living_room_ac
-        state: cool
-      - condition: state
-        entity_id: input_select.living_room_ac_mode
-        state:
-        - Eco
-        - Eco, dan uit
-      - condition: template
-        value_template: '{{ room > 0 and (setpoint - room) >= 0.5 and setpoint > cool_min
-          }}'
-      sequence:
-      - action: climate.set_temperature
-        target:
-          entity_id: climate.living_room_ac
-        data:
-          temperature: '{{ [setpoint - 0.5, cool_min] | max }}'
-          hvac_mode: cool
-    - alias: 'Idle: turn off (Eco, dan uit)'
-      conditions:
-      - condition: trigger
-        id: power_low
-      - condition: template
-        value_template: '{{ trigger.from_state.state not in [''unavailable'', ''unknown'']
-          }}'
-      - condition: state
-        entity_id: climate.living_room_ac
-        state:
-        - heat
-        - cool
-      - condition: state
-        entity_id: input_select.living_room_ac_mode
-        state: Eco, dan uit
-      sequence:
-      - action: climate.set_hvac_mode
-        target:
-          entity_id: climate.living_room_ac
-        data:
-          hvac_mode: 'off'
-      - action: input_select.select_option
-        target:
-          entity_id: input_select.living_room_ac_mode
-        data:
-          option: Eco
-  mode: single
+  use_blueprint:
+    path: ac_control.yaml
+    input:
+      climate_entity: climate.living_room_ac
+      room_sensor: sensor.atc_e57e_temperature
+      power_sensor: sensor.living_room_ac_power
+      mode_select: input_select.living_room_ac_mode
+      heat_max_helper: input_number.living_room_ac_eco_heat_max_setpoint
+      cool_min_helper: input_number.living_room_ac_eco_cool_min_setpoint
 - id: '1763251605742'
   alias: Living room AC morning start
   description: At 07:00, switch the living room AC to heat when it is off and it is
@@ -1020,36 +762,13 @@
     Without a value for 5 minutes the AC falls back to its internal sensor (reads
     too warm, near the ceiling). Also sends right after the controller (re)connects,
     so a reboot does not show the internal sensor for 2 minutes.
-  triggers:
-  - trigger: time_pattern
-    minutes: /2
-    id: every_2_min
-  - trigger: state
-    entity_id: climate.living_room_ac
-    from: 'off'
-    id: ac_turned_on
-  - trigger: state
-    entity_id: binary_sensor.living_room_ac_connected
-    to: 'on'
-    for:
-      seconds: 5
-    id: controller_connected
-  conditions:
-  - condition: numeric_state
-    entity_id: sensor.atc_e57e_temperature
-    above: 0
-    below: 45
-  - condition: state
-    entity_id: binary_sensor.living_room_ac_connected
-    state: 'on'
-  actions:
-  - action: mqtt.publish
-    data:
-      topic: Living-Room-MHI-AC-Ctrl/set/Troom
-      payload: '{{ states(''sensor.atc_e57e_temperature'') }}'
-      qos: 0
-      retain: false
-  mode: single
+  use_blueprint:
+    path: ac_temperature_sync.yaml
+    input:
+      climate_entity: climate.living_room_ac
+      room_sensor: sensor.atc_e57e_temperature
+      connected_sensor: binary_sensor.living_room_ac_connected
+      mqtt_prefix: Living-Room-MHI-AC-Ctrl
 - id: '1794785870365'
   alias: Office AC temperature sync
   description: Sends the ATC B1CB room temperature to the office MHI AC every 2 minutes,
@@ -1057,36 +776,13 @@
     value for 5 minutes the AC falls back to its internal sensor. Also sends right
     after the controller (re)connects, so a reboot does not show the internal sensor
     for 2 minutes.
-  triggers:
-  - trigger: time_pattern
-    minutes: /2
-    id: every_2_min
-  - trigger: state
-    entity_id: climate.office_ac
-    from: 'off'
-    id: ac_turned_on
-  - trigger: state
-    entity_id: binary_sensor.office_ac_connected
-    to: 'on'
-    for:
-      seconds: 5
-    id: controller_connected
-  conditions:
-  - condition: numeric_state
-    entity_id: sensor.atc_b1cb_temperature
-    above: 0
-    below: 45
-  - condition: state
-    entity_id: binary_sensor.office_ac_connected
-    state: 'on'
-  actions:
-  - action: mqtt.publish
-    data:
-      topic: Office-MHI-AC-Ctrl/set/Troom
-      payload: '{{ states(''sensor.atc_b1cb_temperature'') }}'
-      qos: 0
-      retain: false
-  mode: single
+  use_blueprint:
+    path: ac_temperature_sync.yaml
+    input:
+      climate_entity: climate.office_ac
+      room_sensor: sensor.atc_b1cb_temperature
+      connected_sensor: binary_sensor.office_ac_connected
+      mqtt_prefix: Office-MHI-AC-Ctrl
 - id: '1795013034723'
   alias: GoodWe inverter alerts
   description: Notifies when the GoodWe inverter reports an error, a lasting warning,
