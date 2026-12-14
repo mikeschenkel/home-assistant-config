@@ -143,3 +143,16 @@
   icon: mdi:shield-alert
   entity_category: diagnostic
   device: *office_ac_device
+
+- name: WiFi-signaal
+  unique_id: office_mhi_ac_wifi_signal
+  default_entity_id: sensor.office_ac_wifi_signal
+  availability_topic: "Office-MHI-AC-Ctrl/connected"
+  payload_available: "1"
+  payload_not_available: "0"
+  state_topic: "Office-MHI-AC-Ctrl/RSSI"
+  device_class: signal_strength
+  unit_of_measurement: "dBm"
+  state_class: measurement
+  entity_category: diagnostic
+  device: *office_ac_device
