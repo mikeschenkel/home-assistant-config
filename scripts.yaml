@@ -1,2 +1,13 @@
----
-{}
+bin_handled:
+  alias: Afval geregeld
+  description: Marks the next bin collection as handled (outside or skipped), so the
+    bin tile leaves Nu actief until the next collection.
+  icon: mdi:delete-circle-outline
+  mode: single
+  sequence:
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.bin_handled
+    data:
+      date: '{{ states((state_attr(''sensor.afval_overview'', ''bins'') or [{}])[0].entity)
+        }}'
