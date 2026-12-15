@@ -1,13 +1,15 @@
 blueprint:
   name: AC control
   description: 'Setpoint control for an MHI AC with an external room sensor and an
-    AC mode helper (options Handmatig, Eco and "Eco, dan uit"). When the AC is switched
-    to heat or cool, the setpoint starts at the room temperature. In Eco and "Eco,
-    dan uit" the setpoint then moves 0.5 °C per step towards the eco limit each time
-    the room reaches it (heat: up to the eco maximum, cool: down to the eco minimum).
-    In "Eco, dan uit" the AC turns off once its power stays below the idle threshold
-    for 1 minute, and the mode goes back to Eco. Reconnects (unavailable/unknown to
-    heat/cool) are ignored so they don''t reset the setpoint.'
+    AC mode helper (options Handmatig, Eco and "Eco, dan uit"). In Eco and "Eco, dan
+    uit", when the AC is switched to heat or cool the setpoint starts at the room
+    temperature (within the eco limit), then moves 0.5 °C per step towards the eco
+    limit each time the room reaches it (heat: up to the eco maximum, cool: down to
+    the eco minimum). In Handmatig the setpoint is left alone. In "Eco, dan uit" the
+    AC turns off once its power stays below the idle threshold for 1 minute, or at
+    the latest after the maximum runtime counted from choosing "Eco, dan uit"; the
+    mode then goes back to Eco (also when the AC is turned off by hand). Reconnects
+    (unavailable/unknown to heat/cool) are ignored so they don''t reset the setpoint.'
   domain: automation
   author: Mike
   homeassistant:
@@ -66,6 +68,17 @@ blueprint:
               max: 200
               unit_of_measurement: W
               mode: box
+        max_runtime:
+          name: Maximum runtime ("Eco, dan uit")
+          description: The AC turns off at the latest this long after "Eco, dan uit"
+            is chosen, also when it never idles. A restart of Home Assistant restarts
+            the count.
+          default:
+            hours: 2
+            minutes: 0
+            seconds: 0
+          selector:
+            duration: {}
 mode: single
 variables:
   climate_entity: !input climate_entity
@@ -96,6 +109,15 @@ triggers:
     seconds: 5
   id: turned_on_cool
 - trigger: state
+  entity_id: !input climate_entity
+  to: 'off'
+  not_from:
+  - unavailable
+  - unknown
+  for:
+    seconds: 5
+  id: turned_off
+- trigger: state
   entity_id: !input room_sensor
   id: room_temperature
 - trigger: numeric_state
@@ -104,6 +126,11 @@ triggers:
   for:
     minutes: 1
   id: power_low
+- trigger: state
+  entity_id: !input mode_select
+  to: Eco, dan uit
+  for: !input max_runtime
+  id: max_runtime
 conditions: []
 actions:
 - choose:
@@ -111,6 +138,11 @@ actions:
     conditions:
     - condition: trigger
       id: turned_on_heat
+    - condition: state
+      entity_id: !input mode_select
+      state:
+      - Eco
+      - Eco, dan uit
     - condition: numeric_state
       entity_id: !input room_sensor
       above: 0
@@ -119,12 +151,18 @@ actions:
       target:
         entity_id: !input climate_entity
       data:
-        temperature: '{{ [((room * 2) | round(0) / 2) + 0.5, 18] | max }}'
+        temperature: '{{ [[((room * 2) | round(0) / 2) + 0.5, heat_max] | min, 18]
+          | max }}'
         hvac_mode: heat
   - alias: AC turned on cool
     conditions:
     - condition: trigger
       id: turned_on_cool
+    - condition: state
+      entity_id: !input mode_select
+      state:
+      - Eco
+      - Eco, dan uit
     - condition: numeric_state
       entity_id: !input room_sensor
       above: 0
@@ -133,7 +171,7 @@ actions:
       target:
         entity_id: !input climate_entity
       data:
-        temperature: '{{ [(room * 2) | round(0) / 2, 30] | min }}'
+        temperature: '{{ [[(room * 2) | round(0) / 2, cool_min] | max, 30] | min }}'
         hvac_mode: cool
   - alias: Eco step heat
     conditions:
@@ -179,13 +217,19 @@ actions:
       data:
         temperature: '{{ [setpoint - 0.5, cool_min] | max }}'
         hvac_mode: cool
-  - alias: 'Idle: turn off (Eco, dan uit)'
+  - alias: 'Idle or max runtime: turn off (Eco, dan uit)'
     conditions:
-    - condition: trigger
-      id: power_low
-    - condition: template
-      value_template: '{{ trigger.from_state.state not in [''unavailable'', ''unknown'']
-        }}'
+    - condition: or
+      conditions:
+      - condition: and
+        conditions:
+        - condition: trigger
+          id: power_low
+        - condition: template
+          value_template: '{{ trigger.from_state.state not in [''unavailable'', ''unknown'']
+            }}'
+      - condition: trigger
+        id: max_runtime
     - condition: state
       entity_id: !input climate_entity
       state:
@@ -200,6 +244,19 @@ actions:
         entity_id: !input climate_entity
       data:
         hvac_mode: 'off'
+    - action: input_select.select_option
+      target:
+        entity_id: !input mode_select
+      data:
+        option: Eco
+  - alias: 'AC turned off: "Eco, dan uit" back to Eco'
+    conditions:
+    - condition: trigger
+      id: turned_off
+    - condition: state
+      entity_id: !input mode_select
+      state: Eco, dan uit
+    sequence:
     - action: input_select.select_option
       target:
         entity_id: !input mode_select
