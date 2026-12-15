@@ -41,5 +41,5 @@
   fan_mode_state_topic: "Living-Room-MHI-AC-Ctrl/Fan"
   swing_mode_command_topic: "Living-Room-MHI-AC-Ctrl/set/Vanes"
   swing_mode_state_topic: "Living-Room-MHI-AC-Ctrl/Vanes"
-  current_temperature_topic: "Living-Room-MHI-AC-Ctrl/Troom"
-  current_temperature_template: "{% set atc = states('sensor.atc_e57e_temperature') %}{{ atc if is_number(atc) else value }}"
+  # Room temperature as HA's sync automation publishes it every 2 min; the controller's own Troom updates rarely
+  current_temperature_topic: "Living-Room-MHI-AC-Ctrl/set/Troom"

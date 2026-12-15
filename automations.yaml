@@ -7,7 +7,7 @@
     at: 06:30:00
   conditions:
   - condition: numeric_state
-    entity_id: sensor.atc_456e_temperature
+    entity_id: sensor.bathroom_temperature
     below: 18
   - condition: time
     weekday:
@@ -400,7 +400,9 @@
   alias: Washing machine
   description: Sends a notification when the washing machine finishes, with the wash
     duration. Running when power stays above 10 W for 30 s (start time stored in input_datetime.washing_machine_started,
-    survives restarts); done when it stays below 3 W for 1 min.
+    survives restarts); done when it stays below 1 W for 2 min, i.e. the machine has
+    switched itself off (about 5 min after the last spin). Not 3 W: standby flickers
+    around 3 W and a mid-wash pause measured 3.2 W.'
   triggers:
   - trigger: numeric_state
     entity_id: sensor.washing_machine_power
@@ -535,25 +537,7 @@
 - id: '1739300739511'
   alias: Office AC
   description: 'Eco control for the office AC. When it is switched to heat or cool,
-    the setpoint starts at the room temperature (ATC B1CB). In Eco and ''Eco, dan
-    uit'' the setpoint then moves 0.5 °C per step towards the eco limit (heat: up
-    to the max helper, cool: down to the min helper) each time the room reaches it.
-    In ''Eco, dan uit'' the AC turns off once it idles below 25 W for 1 minute, and
-    the mode goes back to Eco. Reconnects (unavailable/unknown → heat) are ignored
-    so they don''t reset the setpoint.'
-  use_blueprint:
-    path: ac_control.yaml
-    input:
-      climate_entity: climate.office_ac
-      room_sensor: sensor.atc_b1cb_temperature
-      power_sensor: sensor.office_ac_power
-      mode_select: input_select.office_ac_mode
-      heat_max_helper: input_number.office_ac_eco_heat_max_setpoint
-      cool_min_helper: input_number.office_ac_eco_cool_min_setpoint
-- id: '1740444250998'
-  alias: Living room AC
-  description: 'Eco control for the living room AC. When it is switched to heat or
-    cool, the setpoint starts at the room temperature (ATC E57E). In Eco and ''Eco,
+    the setpoint starts at the room temperature (office thermometer). In Eco and ''Eco,
     dan uit'' the setpoint then moves 0.5 °C per step towards the eco limit (heat:
     up to the max helper, cool: down to the min helper) each time the room reaches
     it. In ''Eco, dan uit'' the AC turns off once it idles below 25 W for 1 minute,
@@ -562,8 +546,26 @@
   use_blueprint:
     path: ac_control.yaml
     input:
+      climate_entity: climate.office_ac
+      room_sensor: sensor.office_temperature
+      power_sensor: sensor.office_ac_power
+      mode_select: input_select.office_ac_mode
+      heat_max_helper: input_number.office_ac_eco_heat_max_setpoint
+      cool_min_helper: input_number.office_ac_eco_cool_min_setpoint
+- id: '1740444250998'
+  alias: Living room AC
+  description: 'Eco control for the living room AC. When it is switched to heat or
+    cool, the setpoint starts at the room temperature (living room thermometer). In
+    Eco and ''Eco, dan uit'' the setpoint then moves 0.5 °C per step towards the eco
+    limit (heat: up to the max helper, cool: down to the min helper) each time the
+    room reaches it. In ''Eco, dan uit'' the AC turns off once it idles below 25 W
+    for 1 minute, and the mode goes back to Eco. Reconnects (unavailable/unknown →
+    heat) are ignored so they don''t reset the setpoint.'
+  use_blueprint:
+    path: ac_control.yaml
+    input:
       climate_entity: climate.living_room_ac
-      room_sensor: sensor.atc_e57e_temperature
+      room_sensor: sensor.living_room_temperature
       power_sensor: sensor.living_room_ac_power
       mode_select: input_select.living_room_ac_mode
       heat_max_helper: input_number.living_room_ac_eco_heat_max_setpoint
@@ -571,8 +573,8 @@
 - id: '1763251605742'
   alias: Living room AC morning start
   description: At 07:00, switch the living room AC to heat when it is off and it is
-    cold inside (ATC E57E below 21 °C) and outside (below 10 °C). Outside temperature
-    comes from the old KNMI entity until the weather source is chosen.
+    cold inside (living room thermometer below 21 °C) and outside (below 10 °C). Outside
+    temperature comes from the old KNMI entity until the weather source is chosen.
   triggers:
   - trigger: time
     at: 07:00:00
@@ -581,7 +583,7 @@
     entity_id: climate.living_room_ac
     state: 'off'
   - condition: numeric_state
-    entity_id: sensor.atc_e57e_temperature
+    entity_id: sensor.living_room_temperature
     below: 21
   - condition: numeric_state
     entity_id: weather.knmi_home
@@ -758,30 +760,30 @@
   max: 3
 - id: '1794785870130'
   alias: Living room AC temperature sync
-  description: Sends the ATC E57E room temperature to the living room MHI AC every
-    2 minutes, also while the AC is off, so its reported temperature stays correct.
-    Without a value for 5 minutes the AC falls back to its internal sensor (reads
-    too warm, near the ceiling). Also sends right after the controller (re)connects,
+  description: Sends the living room thermometer temperature to the living room MHI
+    AC every 2 minutes, also while the AC is off, so its reported temperature stays
+    correct. Without a value for 5 minutes the AC falls back to its internal sensor
+    (reads too warm, near the ceiling). Also sends right after the controller (re)connects,
     so a reboot does not show the internal sensor for 2 minutes.
   use_blueprint:
     path: ac_temperature_sync.yaml
     input:
       climate_entity: climate.living_room_ac
-      room_sensor: sensor.atc_e57e_temperature
+      room_sensor: sensor.living_room_temperature
       connected_sensor: binary_sensor.living_room_ac_connected
       mqtt_prefix: Living-Room-MHI-AC-Ctrl
 - id: '1794785870365'
   alias: Office AC temperature sync
-  description: Sends the ATC B1CB room temperature to the office MHI AC every 2 minutes,
-    also while the AC is off, so its reported temperature stays correct. Without a
-    value for 5 minutes the AC falls back to its internal sensor. Also sends right
-    after the controller (re)connects, so a reboot does not show the internal sensor
-    for 2 minutes.
+  description: Sends the office thermometer temperature to the office MHI AC every
+    2 minutes, also while the AC is off, so its reported temperature stays correct.
+    Without a value for 5 minutes the AC falls back to its internal sensor. Also sends
+    right after the controller (re)connects, so a reboot does not show the internal
+    sensor for 2 minutes.
   use_blueprint:
     path: ac_temperature_sync.yaml
     input:
       climate_entity: climate.office_ac
-      room_sensor: sensor.atc_b1cb_temperature
+      room_sensor: sensor.office_temperature
       connected_sensor: binary_sensor.office_ac_connected
       mqtt_prefix: Office-MHI-AC-Ctrl
 - id: '1795013034723'
