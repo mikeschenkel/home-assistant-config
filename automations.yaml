@@ -898,3 +898,63 @@
 
         {% else %}Omvormer heeft vandaag niets opgewekt.{% endif %}'
   mode: queued
+- id: '1797373400540'
+  alias: Thermometer alerts
+  description: Notifies Mike when a room thermometer (BTHome) has been unavailable
+    for 2 minutes, or when its battery drops below 20%. HA marks a thermometer unavailable
+    within 5 minutes of a missed broadcast; blips of 0-10 s happen a few times a day,
+    so the 2 minutes filters those. In the living room and office a silent thermometer
+    also means the AC falls back to its internal sensor (reads too warm).
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.living_room_temperature
+    - sensor.office_temperature
+    - sensor.bedroom_temperature
+    - sensor.bathroom_temperature
+    - sensor.attic_temperature
+    to: unavailable
+    for:
+      minutes: 2
+    id: offline
+  - trigger: numeric_state
+    entity_id:
+    - sensor.living_room_thermometer_battery
+    - sensor.office_thermometer_battery
+    - sensor.bedroom_thermometer_battery
+    - sensor.bathroom_thermometer_battery
+    - sensor.attic_thermometer_battery
+    below: 20
+    id: battery_low
+  conditions: []
+  actions:
+  - variables:
+      rooms:
+        woonkamer: in de woonkamer
+        kantoor: in het kantoor
+        slaapkamer: in de slaapkamer
+        badkamer: in de badkamer
+        zolder: op de zolder
+      area: '{{ area_id(trigger.entity_id) }}'
+      where: '{{ rooms.get(area, ''in '' ~ (area_name(trigger.entity_id) or ''onbekende
+        ruimte'') | lower) }}'
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: offline
+      sequence:
+      - action: notify.mike_phone
+        data:
+          title: Thermometer
+          message: De thermometer {{ where }} geeft geen waarde meer.{{ ' De AC gebruikt
+            nu zijn eigen sensor.' if area in ['woonkamer', 'kantoor'] else '' }}
+    - conditions:
+      - condition: trigger
+        id: battery_low
+      sequence:
+      - action: notify.mike_phone
+        data:
+          title: Thermometer
+          message: De batterij van de thermometer {{ where }} is {{ trigger.to_state.state
+            | float(0) | round(0) | int }}%. Vervang de batterij binnenkort.
+  mode: queued
