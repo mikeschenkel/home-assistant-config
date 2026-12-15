@@ -398,7 +398,7 @@
   mode: single
 - id: '1731280069967'
   alias: Washing machine
-  description: Sends a notification when the washing machine finishes, with the wash
+  description: 'Sends a notification when the washing machine finishes, with the wash
     duration. Running when power stays above 10 W for 30 s (start time stored in input_datetime.washing_machine_started,
     survives restarts); done when it stays below 1 W for 2 min, i.e. the machine has
     switched itself off (about 5 min after the last spin). Not 3 W: standby flickers
@@ -411,8 +411,8 @@
     id: washing_started
   - trigger: numeric_state
     entity_id: sensor.washing_machine_power
-    below: 3
-    for: 00:01:00
+    below: 1
+    for: 00:02:00
     id: washing_finished
   conditions: []
   actions:
