@@ -8,7 +8,7 @@
     is turned off or after 4 hours.
   mode: queued
   triggers:
-    - trigger: occupancy.detected
+    - trigger: motion.detected
       target:
         entity_id: binary_sensor.hallway_motion_occupancy
       id: activity
