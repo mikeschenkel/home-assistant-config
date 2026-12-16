@@ -573,8 +573,7 @@
 - id: '1763251605742'
   alias: Living room AC morning start
   description: At 07:00, switch the living room AC to heat when it is off and it is
-    cold inside (living room thermometer below 21 °C) and outside (below 10 °C). Outside
-    temperature comes from the old KNMI entity until the weather source is chosen.
+    cold inside (living room thermometer below 21 °C) and outside (below 10 °C).
   triggers:
   - trigger: time
     at: 07:00:00
@@ -586,8 +585,7 @@
     entity_id: sensor.living_room_temperature
     below: 21
   - condition: numeric_state
-    entity_id: weather.knmi_home
-    attribute: temperature
+    entity_id: sensor.weather_temperature
     below: 10
   actions:
   - action: climate.set_hvac_mode
