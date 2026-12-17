@@ -569,12 +569,16 @@
       cool_min_helper: input_number.living_room_ac_eco_cool_min_setpoint
 - id: '1763251605742'
   alias: Living room AC morning start
-  description: At 07:00, switch the living room AC to heat when it is off and it is
-    cold inside (living room thermometer below 21 °C) and outside (below 10 °C).
+  description: At 07:00, switch the living room AC to heat when someone is home, the
+    AC is off and it is cold inside (living room thermometer below 21 °C) and outside
+    (below 10 °C).
   triggers:
   - trigger: time
     at: 07:00:00
   conditions:
+  - condition: numeric_state
+    entity_id: zone.home
+    above: 0
   - condition: state
     entity_id: climate.living_room_ac
     state: 'off'
