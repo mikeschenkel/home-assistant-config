@@ -1,7 +1,7 @@
 ---
 - alias: "Itho Fan"
   description: >-
-    Sets the Itho fan speed: high while someone is showering, low when nobody
+    Sets the Itho fan speed: high while the shower mode timer runs, low when nobody
     was home for an hour, otherwise the base mode from the buttons. Also runs
     when the Itho add-on comes back online after a reboot.
   id: 34a0ead5-a5a4-4e01-b2ca-37144cabf6f3
@@ -19,17 +19,17 @@
     - trigger: state
       entity_id:
         - input_select.itho_fan_mode
-        - input_boolean.someone_showering
+        - timer.shower_mode
         - binary_sensor.someone_in_the_house_in_last_hour
       from: ~
 
   actions:
     - choose:
-        - alias: "High while someone is showering"
+        - alias: "High while the shower mode timer runs"
           conditions:
             - condition: state
-              entity_id: input_boolean.someone_showering
-              state: "on"
+              entity_id: timer.shower_mode
+              state: active
           sequence:
             - action: fan.set_preset_mode
               target:

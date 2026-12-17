@@ -281,46 +281,43 @@
         action: switch.turn_off
   mode: single
 - id: '1702570738142'
-  alias: Bathroom Mini Switch
-  description: ''
-  trigger:
-  - platform: device
+  alias: Shower button
+  description: 'Aqara mini switch in the bathroom: a press (re)starts the 45-minute
+    shower mode timer (ventilation high), a long press cancels it.'
+  triggers:
+  - trigger: device
     domain: mqtt
     device_id: e538191dfa8e4ec26669c3e1a8b310f3
     type: action
     subtype: single
     discovery_id: 0x00158d000450a3a7 action_single
-    id: single
-  - platform: device
+    id: press
+  - trigger: device
     domain: mqtt
     device_id: e538191dfa8e4ec26669c3e1a8b310f3
     type: action
     subtype: hold
     discovery_id: 0x00158d000450a3a7 action_hold
     id: hold
-  condition: []
-  action:
+  conditions: []
+  actions:
   - choose:
     - conditions:
       - condition: trigger
-        id:
-        - single
+        id: press
       sequence:
-      - target:
-          entity_id: input_boolean.someone_showering
-        data: {}
-        action: input_boolean.turn_on
+      - action: timer.start
+        target:
+          entity_id: timer.shower_mode
     - conditions:
       - condition: trigger
-        id:
-        - hold
+        id: hold
       sequence:
-      - target:
-          entity_id: input_boolean.someone_showering
-        data: {}
-        action: input_boolean.turn_off
-  mode: parallel
-  max: 10
+      - action: timer.cancel
+        target:
+          entity_id: timer.shower_mode
+  mode: queued
+  max: 5
 - id: '1702656171708'
   alias: Kitchen counter switch
   description: 'IKEA mini switch in the kitchen controls the counter lights: on, off,
