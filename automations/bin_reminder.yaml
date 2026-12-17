@@ -2,7 +2,7 @@
 - id: 736c411b-3a80-4777-a709-3a35248c2932
   alias: Bin reminder
   description: >-
-    Evening reminder on all phones when Omrin collects a bin tomorrow
+    Evening reminder to whoever is home (script.notify_home) when Omrin collects a bin tomorrow
     (sensor.omrin_morgen, refreshed just after midnight).
   mode: single
   triggers:
@@ -15,7 +15,7 @@
           entity_id: sensor.omrin_morgen
           state: ["Geen", "unknown", "unavailable"]
   actions:
-    - action: notify.all_phones
+    - action: script.notify_home
       data:
         title: Afval
         message: >-

@@ -11,3 +11,67 @@ bin_handled:
     data:
       date: '{{ states((state_attr(''sensor.afval_overview'', ''bins'') or [{}])[0].entity)
         }}'
+notify_home:
+  alias: Notify whoever is home
+  description: Sends a notification only to the people who are home. If nobody is
+    home, or both are, it goes to both phones.
+  icon: mdi:home-account
+  mode: parallel
+  fields:
+    title:
+      name: Title
+      required: true
+      selector:
+        text:
+    message:
+      name: Message
+      required: true
+      selector:
+        text:
+          multiline: true
+    extra:
+      name: Extra data
+      description: Optional notification data (image, url, actions).
+      selector:
+        object:
+  sequence:
+  - choose:
+    - alias: Only Mike home
+      conditions:
+      - condition: state
+        entity_id: person.mike
+        state: home
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: person.wilma
+          state: home
+      sequence:
+      - action: notify.mike_phone
+        data:
+          title: '{{ title }}'
+          message: '{{ message }}'
+          data: '{{ extra | default({}) }}'
+    - alias: Only Wilma home
+      conditions:
+      - condition: state
+        entity_id: person.wilma
+        state: home
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: person.mike
+          state: home
+      sequence:
+      - action: notify.wilma_phone
+        data:
+          title: '{{ title }}'
+          message: '{{ message }}'
+          data: '{{ extra | default({}) }}'
+    default:
+    - alias: Both home or both away
+      action: notify.all_phones
+      data:
+        title: '{{ title }}'
+        message: '{{ message }}'
+        data: '{{ extra | default({}) }}'
