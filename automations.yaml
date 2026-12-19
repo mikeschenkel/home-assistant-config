@@ -958,3 +958,51 @@
           message: De batterij van de thermometer {{ where }} is {{ trigger.to_state.state
             | float(0) | round(0) | int }}%. Vervang de batterij binnenkort.
   mode: queued
+- id: dining_table_switch
+  alias: Dining table switch
+  description: 'Dining Table Switch (Shelly 1 Mini Gen4, Zigbee firmware with WiFi
+    on) toggles the Dining Table Lights group. HA reacts to the WiFi button-down event
+    (~0.1 s after the press); the Zigbee press report arrives 0.8-1.4 s later and
+    only counts as a fallback when no WiFi event came in the last 2 s. No direct Zigbee
+    bind: it was slower, since the Mini sends Zigbee commands only after click detection.'
+  triggers:
+  - trigger: state
+    entity_id: event.dining_table_switch_input
+    not_from:
+    - unavailable
+    - unknown
+    id: wifi_press
+  - trigger: mqtt
+    topic: zigbee2mqtt/Dining Table Switch/action
+    payload: input_1_toggle
+    id: zigbee_press
+  conditions:
+  - condition: state
+    entity_id: light.dining_table_lights
+    state:
+    - 'on'
+    - 'off'
+  - condition: or
+    conditions:
+    - condition: and
+      conditions:
+      - condition: trigger
+        id: wifi_press
+      - condition: template
+        value_template: '{{ trigger.to_state.attributes.event_type == ''btn_down''
+          }}'
+    - condition: and
+      conditions:
+      - condition: trigger
+        id: zigbee_press
+      - condition: template
+        value_template: '{{ is_state(''event.dining_table_switch_input'', [''unavailable'',
+          ''unknown'']) or now() - as_datetime(states(''event.dining_table_switch_input''))
+          > timedelta(seconds=2) }}'
+        note: Only when WiFi missed this press.
+  actions:
+  - action: light.toggle
+    target:
+      entity_id: light.dining_table_lights
+  mode: queued
+  max: 10
