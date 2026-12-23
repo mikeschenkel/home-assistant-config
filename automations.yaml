@@ -535,11 +535,11 @@
 - id: '1739300739511'
   alias: Office AC
   description: 'Eco control for the office AC. When it is switched to heat or cool,
-    the setpoint starts at the room temperature (office thermometer). In Eco and ''Eco,
-    dan uit'' the setpoint then moves 0.5 °C per step towards the eco limit (heat:
-    up to the max helper, cool: down to the min helper) each time the room reaches
-    it. In ''Eco, dan uit'' the AC turns off once it idles below 25 W for 1 minute,
-    and the mode goes back to Eco. Reconnects (unavailable/unknown → heat) are ignored
+    the setpoint starts at the room temperature (office thermometer). In Eco and ''Straks
+    uit'' the setpoint then moves 0.5 °C per step towards the eco limit (heat: up
+    to the max helper, cool: down to the min helper) each time the room reaches it.
+    In ''Straks uit'' the AC turns off once it idles below 25 W for 1 minute, and
+    the mode goes back to Eco. Reconnects (unavailable/unknown → heat) are ignored
     so they don''t reset the setpoint.'
   use_blueprint:
     path: ac_control.yaml
@@ -554,11 +554,11 @@
   alias: Living room AC
   description: 'Eco control for the living room AC. When it is switched to heat or
     cool, the setpoint starts at the room temperature (living room thermometer). In
-    Eco and ''Eco, dan uit'' the setpoint then moves 0.5 °C per step towards the eco
+    Eco and ''Straks uit'' the setpoint then moves 0.5 °C per step towards the eco
     limit (heat: up to the max helper, cool: down to the min helper) each time the
-    room reaches it. In ''Eco, dan uit'' the AC turns off once it idles below 25 W
-    for 1 minute, and the mode goes back to Eco. Reconnects (unavailable/unknown →
-    heat) are ignored so they don''t reset the setpoint.'
+    room reaches it. In ''Straks uit'' the AC turns off once it idles below 25 W for
+    1 minute, and the mode goes back to Eco. Reconnects (unavailable/unknown → heat)
+    are ignored so they don''t reset the setpoint.'
   use_blueprint:
     path: ac_control.yaml
     input:

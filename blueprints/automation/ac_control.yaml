@@ -1,13 +1,13 @@
 blueprint:
   name: AC control
   description: 'Setpoint control for an MHI AC with an external room sensor and an
-    AC mode helper (options Handmatig, Eco and "Eco, dan uit"). In Eco and "Eco, dan
+    AC mode helper (options Handmatig, Eco and "Straks uit"). In Eco and "Straks
     uit", when the AC is switched to heat or cool the setpoint starts at the room
     temperature (within the eco limit), then moves 0.5 °C per step towards the eco
     limit each time the room reaches it (heat: up to the eco maximum, cool: down to
-    the eco minimum). In Handmatig the setpoint is left alone. In "Eco, dan uit" the
+    the eco minimum). In Handmatig the setpoint is left alone. In "Straks uit" the
     AC turns off once its power stays below the idle threshold for 1 minute, or at
-    the latest after the maximum runtime counted from choosing "Eco, dan uit"; the
+    the latest after the maximum runtime counted from choosing "Straks uit"; the
     mode then goes back to Eco (also when the AC is turned off by hand). Reconnects
     (unavailable/unknown to heat/cool) are ignored so they don''t reset the setpoint.'
   domain: automation
@@ -42,7 +42,7 @@ blueprint:
       input:
         mode_select:
           name: AC mode helper
-          description: input_select with the options Handmatig, Eco and "Eco, dan
+          description: input_select with the options Handmatig, Eco and "Straks
             uit".
           selector:
             entity:
@@ -59,8 +59,8 @@ blueprint:
               domain: input_number
         idle_power:
           name: Idle power threshold
-          description: Below this power for 1 minute the AC counts as idle ("Eco,
-            dan uit").
+          description: Below this power for 1 minute the AC counts as idle ("Straks
+            uit").
           default: 25
           selector:
             number:
@@ -69,8 +69,8 @@ blueprint:
               unit_of_measurement: W
               mode: box
         max_runtime:
-          name: Maximum runtime ("Eco, dan uit")
-          description: The AC turns off at the latest this long after "Eco, dan uit"
+          name: Maximum runtime ("Straks uit")
+          description: The AC turns off at the latest this long after "Straks uit"
             is chosen, also when it never idles. A restart of Home Assistant restarts
             the count.
           default:
@@ -128,7 +128,7 @@ triggers:
   id: power_low
 - trigger: state
   entity_id: !input mode_select
-  to: Eco, dan uit
+  to: Straks uit
   for: !input max_runtime
   id: max_runtime
 conditions: []
@@ -142,7 +142,7 @@ actions:
       entity_id: !input mode_select
       state:
       - Eco
-      - Eco, dan uit
+      - Straks uit
     - condition: numeric_state
       entity_id: !input room_sensor
       above: 0
@@ -162,7 +162,7 @@ actions:
       entity_id: !input mode_select
       state:
       - Eco
-      - Eco, dan uit
+      - Straks uit
     - condition: numeric_state
       entity_id: !input room_sensor
       above: 0
@@ -184,7 +184,7 @@ actions:
       entity_id: !input mode_select
       state:
       - Eco
-      - Eco, dan uit
+      - Straks uit
     - condition: template
       value_template: '{{ room > 0 and (setpoint - room) | abs <= 0.25 and setpoint
         < heat_max }}'
@@ -206,7 +206,7 @@ actions:
       entity_id: !input mode_select
       state:
       - Eco
-      - Eco, dan uit
+      - Straks uit
     - condition: template
       value_template: '{{ room > 0 and (setpoint - room) >= 0.5 and setpoint > cool_min
         }}'
@@ -217,7 +217,7 @@ actions:
       data:
         temperature: '{{ [setpoint - 0.5, cool_min] | max }}'
         hvac_mode: cool
-  - alias: 'Idle or max runtime: turn off (Eco, dan uit)'
+  - alias: 'Idle or max runtime: turn off (Straks uit)'
     conditions:
     - condition: or
       conditions:
@@ -237,7 +237,7 @@ actions:
       - cool
     - condition: state
       entity_id: !input mode_select
-      state: Eco, dan uit
+      state: Straks uit
     sequence:
     - action: climate.set_hvac_mode
       target:
@@ -249,13 +249,13 @@ actions:
         entity_id: !input mode_select
       data:
         option: Eco
-  - alias: 'AC turned off: "Eco, dan uit" back to Eco'
+  - alias: 'AC turned off: "Straks uit" back to Eco'
     conditions:
     - condition: trigger
       id: turned_off
     - condition: state
       entity_id: !input mode_select
-      state: Eco, dan uit
+      state: Straks uit
     sequence:
     - action: input_select.select_option
       target:
