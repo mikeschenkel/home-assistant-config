@@ -1,8 +1,0 @@
----
-itho_fan_mode:
-  name: Mode
-  options:
-    - low
-    - medium
-    - high
-  icon: mdi:form-dropdown

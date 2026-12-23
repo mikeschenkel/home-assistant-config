@@ -1,9 +1,9 @@
 ---
-- alias: "Itho Fan"
+- alias: "Itho fan"
   description: >-
     Sets the Itho fan speed: high while the shower mode timer runs, low when nobody
-    was home for an hour, otherwise the base mode from the buttons. Also runs
-    when the Itho add-on comes back online after a reboot.
+    was home for an hour, otherwise medium. Also runs when the Itho add-on comes
+    back online after a reboot.
   id: 34a0ead5-a5a4-4e01-b2ca-37144cabf6f3
   mode: queued
 
@@ -18,7 +18,6 @@
       from: unavailable
     - trigger: state
       entity_id:
-        - input_select.itho_fan_mode
         - timer.shower_mode
         - binary_sensor.someone_in_the_house_in_last_hour
       from: ~
@@ -50,12 +49,9 @@
                 preset_mode: Low
 
       default:
-        - alias: "Base mode from the buttons (medium as fallback)"
+        - alias: "Medium by default"
           action: fan.set_preset_mode
           target:
             entity_id: fan.itho_fan
           data:
-            preset_mode: >-
-              {{ states('input_select.itho_fan_mode') | capitalize
-                 if states('input_select.itho_fan_mode') in ['low', 'medium', 'high']
-                 else 'Medium' }}
+            preset_mode: Medium
