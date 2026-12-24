@@ -1,0 +1,45 @@
+---
+# Trigger-based because weather.get_forecasts is an action; a UI template helper cannot call it.
+- triggers:
+    - trigger: time_pattern
+      minutes: /15
+    - trigger: homeassistant
+      event: start
+    - trigger: event
+      event_type: event_template_reloaded
+  actions:
+    - action: weather.get_forecasts
+      target:
+        entity_id: weather.home
+      data:
+        type: daily
+      response_variable: daily
+    - action: weather.get_forecasts
+      target:
+        entity_id: weather.home
+      data:
+        type: hourly
+      response_variable: hourly
+  sensor:
+    - name: Maximale windstoten vandaag
+      unique_id: weather_wind_gust_max_today
+      default_entity_id: sensor.weather_wind_gust_max_today
+      icon: mdi:weather-windy-variant
+      device_class: wind_speed
+      unit_of_measurement: km/h
+      state: >-
+        {% set ns = namespace(gust=none) %}
+        {% for f in daily['weather.home'].forecast %}
+          {% if (as_datetime(f.datetime) | as_local).date() == now().date() %}
+            {% set ns.gust = f.wind_gust_speed %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.gust }}
+      attributes:
+        hourly: >-
+          {% set ns = namespace(items=[]) %}
+          {% for f in hourly['weather.home'].forecast[:26] %}
+            {% set ns.items = ns.items + [{'datetime': f.datetime, 'wind_speed': f.wind_speed,
+                                           'wind_gust': f.wind_gust_speed}] %}
+          {% endfor %}
+          {{ ns.items }}
